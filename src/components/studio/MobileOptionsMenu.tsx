@@ -33,8 +33,8 @@ export const MobileOptionsMenu = memo(function MobileOptionsMenu({
         className={cn(
           "btn-press flex items-center justify-center border p-1.5 transition-colors",
           isOpen
-            ? "border-white bg-white font-bold text-black"
-            : "bg-secondary hover:bg-secondary/80 border-border text-muted-foreground hover:text-foreground",
+            ? "border-line-strong bg-surface-inverse text-fg-inverse font-bold"
+            : "bg-surface-sunken hover:bg-surface-sunken/80 border-line text-fg-subtle hover:text-fg",
         )}
         title="More Studio Tools"
       >
@@ -44,19 +44,19 @@ export const MobileOptionsMenu = memo(function MobileOptionsMenu({
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="modal-enter absolute top-full right-0 z-50 mt-1.5 flex w-52 flex-col gap-2 border-2 border-white bg-black p-2.5 shadow-[3px_3px_0_rgba(255,255,255,0.25)]">
-            <div className="flex items-center justify-between border-b border-neutral-800 pb-1 font-mono text-[10px] font-bold tracking-widest text-neutral-400 uppercase">
+          <div className="modal-enter border-line-strong bg-surface shadow-hard-lg absolute top-full right-0 z-50 mt-1.5 flex w-52 flex-col gap-2 border-2 p-2.5">
+            <div className="border-line-subtle text-fg-subtle flex items-center justify-between border-b pb-1 font-mono text-[10px] font-bold tracking-widest uppercase">
               <span>OPTIONS</span>
               {mediaDimensions && (
-                <span className="text-[9px] text-neutral-300">
+                <span className="text-fg-muted text-[9px]">
                   {mediaDimensions.width}×{mediaDimensions.height}px
                 </span>
               )}
             </div>
 
             <div className="flex items-center justify-between font-mono text-xs">
-              <span className="text-[11px] text-neutral-300">Framing</span>
-              <div className="border-border flex border bg-neutral-900">
+              <span className="text-fg-muted text-[11px]">Framing</span>
+              <div className="border-line bg-surface-sunken flex border">
                 {(
                   [
                     ["contain", "FIT"],
@@ -72,7 +72,9 @@ export const MobileOptionsMenu = memo(function MobileOptionsMenu({
                     }}
                     className={cn(
                       "px-2 py-0.5 font-mono text-[10px]",
-                      fit === value ? "bg-white font-bold text-black" : "text-neutral-400",
+                      fit === value
+                        ? "bg-surface-inverse text-fg-inverse font-bold"
+                        : "text-fg-subtle",
                     )}
                   >
                     {label}
@@ -82,40 +84,40 @@ export const MobileOptionsMenu = memo(function MobileOptionsMenu({
             </div>
 
             <div className="flex items-center justify-between font-mono text-xs">
-              <span className="text-[11px] text-neutral-300">Zoom</span>
-              <div className="border-border flex items-center gap-1 border bg-neutral-900 px-1 py-0.5">
+              <span className="text-fg-muted text-[11px]">Zoom</span>
+              <div className="border-line bg-surface-sunken flex items-center gap-1 border px-1 py-0.5">
                 <button
                   type="button"
                   onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.15).toFixed(2))))}
-                  className="px-1 text-xs text-neutral-400 hover:text-white"
+                  className="text-fg-subtle hover:text-fg px-1 text-xs"
                 >
                   -
                 </button>
                 <button
                   type="button"
                   onClick={() => setZoom(1)}
-                  className="text-[10px] font-bold text-white"
+                  className="text-fg text-[10px] font-bold"
                 >
                   {Math.round(zoom * 100)}%
                 </button>
                 <button
                   type="button"
                   onClick={() => setZoom((z) => Math.min(3, Number((z + 0.15).toFixed(2))))}
-                  className="px-1 text-xs text-neutral-400 hover:text-white"
+                  className="text-fg-subtle hover:text-fg px-1 text-xs"
                 >
                   +
                 </button>
               </div>
             </div>
 
-            <div className="flex flex-col gap-1 border-t border-neutral-800 pt-1.5">
+            <div className="border-line-subtle flex flex-col gap-1 border-t pt-1.5">
               <button
                 type="button"
                 onClick={() => {
                   resetStudio();
                   setIsOpen(false);
                 }}
-                className="border-border flex w-full items-center justify-between border bg-neutral-900 px-2 py-1.5 font-mono text-[11px] text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                className="border-line bg-surface-sunken text-fg-muted hover:bg-surface-hover hover:text-fg flex w-full items-center justify-between border px-2 py-1.5 font-mono text-[11px]"
               >
                 <span>RESET ALL</span>
                 <ArrowCounterClockwiseIcon className="h-3.5 w-3.5" />
@@ -127,7 +129,7 @@ export const MobileOptionsMenu = memo(function MobileOptionsMenu({
                   toggleFullscreen();
                   setIsOpen(false);
                 }}
-                className="border-border flex w-full items-center justify-between border bg-neutral-900 px-2 py-1.5 font-mono text-[11px] text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                className="border-line bg-surface-sunken text-fg-muted hover:bg-surface-hover hover:text-fg flex w-full items-center justify-between border px-2 py-1.5 font-mono text-[11px]"
               >
                 <span>{isFullscreen ? "EXIT FULLSCREEN" : "FULLSCREEN"}</span>
                 {isFullscreen ? (

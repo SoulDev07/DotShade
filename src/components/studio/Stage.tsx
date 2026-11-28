@@ -97,19 +97,16 @@ const OriginalOverlay = memo(function OriginalOverlay() {
           style={style}
         />
       )}
-      <div
-        className="absolute top-3 left-3 z-20 flex items-center gap-2 border border-white bg-black px-3 py-1.5 font-mono text-xs text-white"
-        style={{ boxShadow: "2px 2px 0 rgba(0,0,0,1)" }}
-      >
-        <EyeIcon className="h-3.5 w-3.5 text-white" />
+      <div className="shadow-hard border-line-strong bg-surface text-fg absolute top-3 left-3 z-20 flex items-center gap-2 border px-3 py-1.5 font-mono text-xs">
+        <EyeIcon className="text-fg h-3.5 w-3.5" />
         <span className="text-[11px] font-bold tracking-wider uppercase">
           SOURCE {mediaType === "video" || isWebcamActive ? "VIDEO" : "PHOTO"}
         </span>
-        <span className="border-l border-neutral-700 pl-2 text-[10px] text-neutral-300">RAW</span>
+        <span className="border-line-subtle text-fg-muted border-l pl-2 text-[10px]">RAW</span>
         <button
           type="button"
           onClick={() => setViewingOriginal(false)}
-          className="text-muted-foreground hover:text-foreground hover:bg-secondary ml-1 p-0.5 transition-colors"
+          className="text-fg-subtle hover:text-fg hover:bg-surface-sunken ml-1 p-0.5 transition-colors"
           title="Return to dithered (O)"
         >
           <EyeSlashIcon className="h-3.5 w-3.5" />
@@ -234,26 +231,23 @@ export const Stage = memo(function Stage({ stageRef }: StageProps) {
     <div
       ref={stageRef}
       {...getRootProps()}
-      className="bg-background relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2 outline-none sm:p-4 lg:p-6"
+      className="bg-surface relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2 outline-none sm:p-4 lg:p-6"
     >
       <input {...getInputProps()} />
       {isDragActive && (
-        <div className="modal-enter dither-drop pointer-events-none absolute inset-4 z-50 flex flex-col items-center justify-center border-2 border-white bg-black/95">
-          <div className="font-mono text-sm font-bold tracking-widest text-white uppercase">
+        <div className="modal-enter dither-drop border-line-strong bg-overlay pointer-events-none absolute inset-4 z-50 flex flex-col items-center justify-center border-2">
+          <div className="text-fg font-mono text-sm font-bold tracking-widest uppercase">
             ▓ DROP MEDIA TO DITHER ▓
           </div>
-          <div className="mt-1 font-mono text-[11px] text-neutral-300">
+          <div className="text-fg-muted mt-1 font-mono text-[11px]">
             Release image or video to load into studio
           </div>
         </div>
       )}
 
       <div
-        className="border-border bg-card/90 relative flex items-center justify-center overflow-hidden border transition-[transform] duration-150 ease-out"
-        style={{
-          ...containerStyle,
-          boxShadow: "0 0 0 1px rgba(255,255,255,0.18), 2px 2px 0 rgba(0,0,0,1)",
-        }}
+        className="border-line bg-surface-raised/90 shadow-hard ease-step relative flex items-center justify-center overflow-hidden border transition-[transform] duration-150"
+        style={containerStyle}
       >
         <div className={cn("absolute inset-0", isViewingOriginal && "invisible")}>
           {engine === "cpu" ? <CpuCanvas /> : <DitherCanvas videoRef={videoRef} />}

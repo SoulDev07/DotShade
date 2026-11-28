@@ -37,22 +37,22 @@ export const MobileSheet = memo(function MobileSheet() {
   return (
     <div
       className={cn(
-        "border-border bg-card z-30 flex shrink-0 flex-col border-t transition-[height] duration-150 ease-out select-none",
+        "border-line bg-surface-raised ease-step z-30 flex shrink-0 flex-col border-t transition-[height] duration-150 select-none",
         mobileSheetState === "collapsed" && "h-[calc(3.5rem+env(safe-area-inset-bottom,0px))]",
         mobileSheetState === "docked" && "h-[48dvh] max-h-[48dvh]",
         mobileSheetState === "expanded" && "h-[78dvh] max-h-[78dvh]",
       )}
     >
       {mobileSheetState !== "collapsed" && (
-        <div className="border-border flex min-h-0 flex-1 flex-col overflow-hidden border-b bg-black/60">
-          <div className="border-border flex h-10 shrink-0 items-center justify-between border-b bg-neutral-950 px-3">
+        <div className="border-line bg-surface/60 flex min-h-0 flex-1 flex-col overflow-hidden border-b">
+          <div className="border-line bg-surface-raised flex h-10 shrink-0 items-center justify-between border-b px-3">
             <div className="flex min-w-0 items-center gap-2">
-              {mobileTab === "media" && <ImageIcon className="h-4 w-4 shrink-0 text-white" />}
-              {mobileTab === "dither" && <SlidersIcon className="h-4 w-4 shrink-0 text-white" />}
-              {mobileTab === "color" && <PaletteIcon className="h-4 w-4 shrink-0 text-white" />}
-              {mobileTab === "presets" && <BookmarkIcon className="h-4 w-4 shrink-0 text-white" />}
-              {mobileTab === "adjust" && <SunIcon className="h-4 w-4 shrink-0 text-white" />}
-              <span className="truncate font-mono text-xs font-bold tracking-wider text-white uppercase">
+              {mobileTab === "media" && <ImageIcon className="text-fg h-4 w-4 shrink-0" />}
+              {mobileTab === "dither" && <SlidersIcon className="text-fg h-4 w-4 shrink-0" />}
+              {mobileTab === "color" && <PaletteIcon className="text-fg h-4 w-4 shrink-0" />}
+              {mobileTab === "presets" && <BookmarkIcon className="text-fg h-4 w-4 shrink-0" />}
+              {mobileTab === "adjust" && <SunIcon className="text-fg h-4 w-4 shrink-0" />}
+              <span className="text-fg truncate font-mono text-xs font-bold tracking-wider uppercase">
                 {mobileTab === "media" && "SOURCE MEDIA"}
                 {mobileTab === "dither" && "DITHER MATRIX"}
                 {mobileTab === "color" && "COLOR & PALETTES"}
@@ -67,7 +67,7 @@ export const MobileSheet = memo(function MobileSheet() {
                 onClick={() =>
                   setMobileSheetState((prev) => (prev === "docked" ? "expanded" : "docked"))
                 }
-                className="border-border btn-press flex items-center gap-1 border px-2 py-1 font-mono text-[10px] text-neutral-300 transition-colors hover:border-white hover:text-white"
+                className="border-line btn-press text-fg-muted hover:border-line-strong hover:text-fg flex items-center gap-1 border px-2 py-1 font-mono text-[10px] transition-colors"
                 title={mobileSheetState === "docked" ? "Expand panel" : "Dock panel"}
               >
                 {mobileSheetState === "docked" ? (
@@ -86,7 +86,7 @@ export const MobileSheet = memo(function MobileSheet() {
               <button
                 type="button"
                 onClick={() => setMobileSheetState("collapsed")}
-                className="btn-press flex items-center justify-center border border-transparent p-1 text-neutral-400 transition-colors hover:border-neutral-700 hover:text-white"
+                className="btn-press text-fg-subtle hover:border-line-subtle hover:text-fg flex items-center justify-center border border-transparent p-1 transition-colors"
                 title="Collapse panel"
               >
                 <XIcon className="h-3.5 w-3.5" />
@@ -106,7 +106,7 @@ export const MobileSheet = memo(function MobileSheet() {
 
       <nav
         aria-label="Studio Navigation"
-        className="pb-safe divide-border/60 flex h-[calc(3.5rem+env(safe-area-inset-bottom,0px))] shrink-0 items-stretch divide-x bg-neutral-950"
+        className="pb-safe divide-line/60 bg-surface-raised flex h-[calc(3.5rem+env(safe-area-inset-bottom,0px))] shrink-0 items-stretch divide-x"
       >
         {[
           { id: "media" as const, label: "MEDIA", icon: ImageIcon },
@@ -125,11 +125,11 @@ export const MobileSheet = memo(function MobileSheet() {
               className={cn(
                 "btn-press flex flex-1 flex-col items-center justify-center gap-1 font-mono text-[10px] transition-all",
                 isSelected
-                  ? "bg-white font-bold text-black shadow-inner"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white",
+                  ? "bg-surface-inverse text-fg-inverse font-bold shadow-inner"
+                  : "text-fg-subtle hover:bg-surface-sunken hover:text-fg",
               )}
             >
-              <Icon className={cn("h-4 w-4", isSelected ? "text-black" : "text-neutral-300")} />
+              <Icon className={cn("h-4 w-4", isSelected ? "text-fg-inverse" : "text-fg-muted")} />
               <span className="text-[9px] tracking-wider sm:text-[10px]">{tab.label}</span>
             </button>
           );

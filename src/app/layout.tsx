@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
+import { DEFAULT_THEME, THEMES } from "@/theme/tokens";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dotshade.vercel.app";
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: THEMES[DEFAULT_THEME].surface,
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -133,7 +134,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="bg-background text-foreground min-h-screen"
+        className="bg-surface text-fg min-h-screen"
         style={{
           fontFamily: "'Courier New', Courier, monospace",
           imageRendering: "pixelated",
@@ -146,13 +147,13 @@ export default function RootLayout({
           closeButton
           toastOptions={{
             style: {
-              background: "#000000",
-              border: "1px solid #ffffff",
-              color: "#ffffff",
+              background: "var(--surface-raised)",
+              border: "1px solid var(--line-strong)",
+              color: "var(--fg)",
               fontFamily: "'Courier New', Courier, monospace",
               fontSize: "12px",
               borderRadius: "0",
-              boxShadow: "3px 3px 0 rgba(255,255,255,0.25)",
+              boxShadow: "var(--shadow-hard-lg)",
             },
           }}
         />

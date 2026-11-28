@@ -68,27 +68,25 @@ export const SplitCompareSlider = React.memo(function SplitCompareSlider({
       </div>
 
       <div
-        className="pointer-events-none absolute top-0 bottom-0 z-20 w-px bg-neutral-400/80 will-change-[left]"
+        className="bg-fg-subtle/80 pointer-events-none absolute top-0 bottom-0 z-20 w-px will-change-[left]"
         style={{
           left: `${splitPos}%`,
         }}
       >
         <div
           className={cn(
-            "absolute top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center border-2 border-white bg-black text-white transition-all duration-75 ease-out",
-            isDragging
-              ? "scale-110 shadow-[2px_2px_0px_#ffffff]"
-              : "shadow-[1px_1px_0px_#ffffff] hover:scale-105",
+            "border-line-strong bg-surface text-fg ease-step absolute top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center border-2 transition-all duration-75",
+            isDragging ? "shadow-hard scale-110" : "shadow-hard-sm hover:scale-105",
           )}
         >
           <ArrowsLeftRightIcon className="h-3.5 w-3.5" />
         </div>
       </div>
 
-      <div className="pointer-events-none absolute top-3 left-3 z-10 border border-white bg-black px-2 py-1 font-mono text-[10px] font-bold tracking-wider text-white uppercase shadow-[2px_2px_0px_rgba(0,0,0,0.8)]">
+      <div className="border-line-strong bg-surface text-fg shadow-hard pointer-events-none absolute top-3 left-3 z-10 border px-2 py-1 font-mono text-[10px] font-bold tracking-wider uppercase">
         ORIGINAL
       </div>
-      <div className="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-1.5 border border-white bg-white px-2 py-1 font-mono text-[10px] font-bold tracking-wider text-black uppercase shadow-[2px_2px_0px_rgba(0,0,0,0.8)]">
+      <div className="border-line-strong bg-surface-inverse text-fg-inverse shadow-hard pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-1.5 border px-2 py-1 font-mono text-[10px] font-bold tracking-wider uppercase">
         <span>DITHERED</span>
       </div>
     </div>

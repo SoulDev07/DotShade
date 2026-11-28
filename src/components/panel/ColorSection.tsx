@@ -4,11 +4,12 @@ import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 import { extractCpuPalette } from "@/engine/cpu-dither-client";
 import { getPaletteRoles, RETRO_PALETTES } from "@/engine/palettes";
-import { cn } from "@/lib/utils";
 import { useStudioStore } from "@/state/studio-store";
 import { ColorSwatchPicker, DualColorPicker } from "../ui/ColorSwatchPicker";
 import { SegmentedControl } from "../ui/SegmentedControl";
+import { SelectableCard } from "../ui/SelectableCard";
 import { SliderControl } from "../ui/SliderControl";
+import { ToggleChip } from "../ui/ToggleChip";
 
 export const ColorSection = memo(function ColorSection() {
   const style = useStudioStore(
@@ -58,9 +59,9 @@ export const ColorSection = memo(function ColorSection() {
   };
 
   return (
-    <div className="space-y-4 bg-black/40 p-3.5 sm:p-4">
+    <div className="bg-surface/40 space-y-4 p-3.5 sm:p-4">
       <div className="space-y-1.5">
-        <label className="block font-mono text-xs font-bold tracking-wider text-neutral-200 uppercase">
+        <label className="text-fg-muted block font-mono text-xs font-bold tracking-wider uppercase">
           Color Mode
         </label>
         <SegmentedControl
@@ -78,8 +79,8 @@ export const ColorSection = memo(function ColorSection() {
       </div>
 
       {style.colorMode === "duotone" && (
-        <div className="bg-secondary/30 border-border space-y-1.5 border p-3">
-          <span className="mb-1.5 block font-mono text-xs font-bold tracking-wider text-neutral-200 uppercase">
+        <div className="bg-surface-sunken/30 border-line space-y-1.5 border p-3">
+          <span className="text-fg-muted mb-1.5 block font-mono text-xs font-bold tracking-wider uppercase">
             Duotone Shades
           </span>
           <DualColorPicker
@@ -96,15 +97,15 @@ export const ColorSection = memo(function ColorSection() {
               })
             }
           />
-          <p className="pt-1 font-mono text-[10px] text-neutral-400">
+          <p className="text-fg-subtle pt-1 font-mono text-[10px]">
             Tip: Click any Hardware Palette below to load its colors into Duotone!
           </p>
         </div>
       )}
 
       {style.colorMode === "paper" && (
-        <div className="bg-secondary/30 border-border space-y-2.5 border p-3">
-          <span className="mb-1.5 block font-mono text-xs font-bold tracking-wider text-neutral-200 uppercase">
+        <div className="bg-surface-sunken/30 border-line space-y-2.5 border p-3">
+          <span className="text-fg-muted mb-1.5 block font-mono text-xs font-bold tracking-wider uppercase">
             Paper Inks
           </span>
           <DualColorPicker
@@ -129,32 +130,27 @@ export const ColorSection = memo(function ColorSection() {
         </div>
       )}
 
-      <div className="bg-secondary/30 border-border space-y-2 border p-3">
+      <div className="bg-surface-sunken/30 border-line space-y-2 border p-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-neutral-200 uppercase">
-            <EyedropperIcon className="h-3.5 w-3.5 text-white" />
+          <div className="text-fg-muted flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider uppercase">
+            <EyedropperIcon className="text-fg h-3.5 w-3.5" />
             <span>Auto-Palette from Image</span>
           </div>
-          <span className="font-mono text-[10px] font-bold text-neutral-400">PNNQUANT</span>
+          <span className="text-fg-subtle font-mono text-[10px] font-bold">PNNQUANT</span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-mono text-[11px] text-neutral-300">Colors:</span>
+          <span className="text-fg-muted font-mono text-[11px]">Colors:</span>
           <div className="flex gap-1">
             {[2, 4, 8, 16].map((count) => (
-              <button
+              <ToggleChip
                 key={count}
-                type="button"
+                selected={extractCount === count}
                 onClick={() => setExtractCount(count)}
-                className={cn(
-                  "btn-press border px-2 py-0.5 font-mono text-[11px] transition-colors",
-                  extractCount === count
-                    ? "border-white bg-white font-bold text-black"
-                    : "border-border bg-black/60 text-neutral-400 hover:text-white",
-                )}
+                className="px-2 py-0.5 text-[11px]"
               >
                 {count}
-              </button>
+              </ToggleChip>
             ))}
           </div>
         </div>
@@ -163,21 +159,21 @@ export const ColorSection = memo(function ColorSection() {
           type="button"
           onClick={handleExtractPalette}
           disabled={isExtractingPalette || mediaType !== "image"}
-          className="bg-secondary border-border btn-press flex w-full items-center justify-center gap-2 border px-3 py-2 font-mono text-xs font-bold text-white transition-colors hover:border-white hover:bg-neutral-800 disabled:opacity-40"
+          className="bg-surface-sunken border-line btn-press text-fg hover:border-line-strong hover:bg-surface-hover flex w-full items-center justify-center gap-2 border px-3 py-2 font-mono text-xs font-bold transition-colors disabled:opacity-40"
         >
-          <SparkleIcon className="h-3.5 w-3.5 text-white" />
+          <SparkleIcon className="text-fg h-3.5 w-3.5" />
           <span>
             {isExtractingPalette ? "EXTRACTING..." : `EXTRACT ${extractCount}-COLOR PALETTE`}
           </span>
         </button>
       </div>
 
-      <div className="border-border/60 space-y-2 border-t pt-2.5">
+      <div className="border-line/60 space-y-2 border-t pt-2.5">
         <div className="flex items-center justify-between">
-          <label className="block font-mono text-xs font-bold tracking-wider text-neutral-200 uppercase">
+          <label className="text-fg-muted block font-mono text-xs font-bold tracking-wider uppercase">
             Hardware Palettes
           </label>
-          <span className="font-mono text-[10px] font-bold text-neutral-400">
+          <span className="text-fg-subtle font-mono text-[10px] font-bold">
             {style.colorMode === "duotone"
               ? "CLICK SETS DUOTONE"
               : `${RETRO_PALETTES.length} PALETTES`}
@@ -194,16 +190,12 @@ export const ColorSection = memo(function ColorSection() {
                 style.colorFront.toLowerCase() === roles.front.toLowerCase());
 
             return (
-              <button
+              <SelectableCard
                 key={pal.id}
-                type="button"
+                selected={isSelected}
+                variant="outline"
                 onClick={() => applyPalette(pal.id)}
-                className={cn(
-                  "btn-press relative flex flex-col gap-2 border p-2.5 text-left font-mono transition-all",
-                  isSelected
-                    ? "border-2 border-white bg-neutral-900 text-white shadow-sm"
-                    : "bg-secondary/40 border-border text-foreground hover:border-white hover:text-white",
-                )}
+                className="relative flex flex-col gap-2 p-2.5"
                 title={
                   style.colorMode === "duotone"
                     ? `Set Duotone to ${pal.name} (${roles.back} & ${roles.front})`
@@ -212,20 +204,20 @@ export const ColorSection = memo(function ColorSection() {
               >
                 <div className="flex items-center justify-between">
                   <span className="truncate text-xs font-bold">{pal.name}</span>
-                  <span className="text-[10px] text-neutral-400">{pal.colors.length}c</span>
+                  <span className="text-fg-subtle text-[10px]">{pal.colors.length}c</span>
                 </div>
-                <div className="border-border flex h-3 w-full overflow-hidden border">
+                <div className="border-line flex h-3 w-full overflow-hidden border">
                   {pal.colors.map((c, i) => (
                     <div key={i} className="h-full flex-1" style={{ backgroundColor: c }} />
                   ))}
                 </div>
-              </button>
+              </SelectableCard>
             );
           })}
         </div>
       </div>
 
-      <div className="border-border/60 border-t pt-2.5">
+      <div className="border-line/60 border-t pt-2.5">
         <SliderControl
           setting="colorSteps"
           label="Quantization Steps"

@@ -16,6 +16,7 @@ import { createGifEncoder } from "@/engine/gif-client";
 import type { StyleSettings } from "@/engine/types";
 import { cn } from "@/lib/utils";
 import { useStudioStore } from "@/state/studio-store";
+import { PixelProgress } from "./ui/PixelProgress";
 
 let mediabunnyModule: Promise<typeof import("mediabunny")> | null = null;
 const loadMediabunny = () => (mediabunnyModule ??= import("mediabunny"));
@@ -43,10 +44,12 @@ interface ExportModalProps {
 }
 
 export function ExportModal({ isOpen, onClose }: ExportModalProps) {
-  const style = useStudioStore((st) => st.style);
-  const source = useStudioStore((st) => st.source);
-  const isMotionMedia =
-    source.mediaType === "video" || (source.mediaType === "procedural" && source.animated);
+  const ditherType = useStudioStore((st) => st.style.ditherType);
+  const isMotionMedia = useStudioStore(
+    (st) =>
+      st.source.mediaType === "video" ||
+      (st.source.mediaType === "procedural" && st.source.animated),
+  );
 
   const validTabs = useMemo(() => {
     if (isMotionMedia) {
@@ -96,7 +99,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `dotshade-${style.ditherType}-${Date.now()}.${imageFormat}`;
+      a.download = `dotshade-${ditherType}-${Date.now()}.${imageFormat}`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -340,7 +343,11 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
       const ctx = offscreen.getContext("2d", { willReadFrequently: true });
       if (!ctx) throw new Error("Could not initialize offscreen context for GIF capture");
 
-      encoder = await createGifEncoder(exportW, exportH, getGifPalette(style));
+      encoder = await createGifEncoder(
+        exportW,
+        exportH,
+        getGifPalette(useStudioStore.getState().style),
+      );
 
       const delayMs = Math.round(1000 / gifFps);
 
@@ -379,23 +386,20 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-4"
+      className="bg-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
       style={{ backdropFilter: "none" }}
     >
-      <div
-        className="modal-enter relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden border-2 border-white bg-black"
-        style={{ boxShadow: "4px 4px 0 rgba(255,255,255,0.2)" }}
-      >
-        <div className="border-border flex shrink-0 items-center justify-between border-b bg-neutral-900/60 px-3.5 py-2.5 sm:px-4 sm:py-3">
+      <div className="modal-enter shadow-hard-lg border-line-strong bg-surface relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden border-2">
+        <div className="border-line bg-surface-sunken/60 flex shrink-0 items-center justify-between border-b px-3.5 py-2.5 sm:px-4 sm:py-3">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-bold tracking-wider text-white uppercase">
+            <span className="text-fg font-mono text-xs font-bold tracking-wider uppercase">
               ▓ EXPORT
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="btn-press border border-transparent p-1 text-neutral-400 transition-colors hover:border-neutral-700 hover:text-white"
+            className="btn-press text-fg-subtle hover:border-line-subtle hover:text-fg border border-transparent p-1 transition-colors"
             title="Close (Esc)"
           >
             <XIcon className="h-4 w-4" />
@@ -403,7 +407,10 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
         </div>
 
         {validTabs.length > 1 && (
-          <div className="border-border flex shrink-0 border-b bg-neutral-950" style={{ gap: "0" }}>
+          <div
+            className="border-line bg-surface-raised flex shrink-0 border-b"
+            style={{ gap: "0" }}
+          >
             {validTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -415,13 +422,11 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                   className={cn(
                     "btn-press flex flex-1 items-center justify-center gap-1.5 border-b-2 px-3 py-2 font-mono text-[11px] transition-colors",
                     isActive
-                      ? "border-white bg-neutral-900 font-bold text-white"
-                      : "border-transparent text-neutral-400 hover:text-white",
+                      ? "border-line-strong bg-surface-sunken text-fg font-bold"
+                      : "text-fg-subtle hover:text-fg border-transparent",
                   )}
                 >
-                  <Icon
-                    className={cn("h-3.5 w-3.5", isActive ? "text-white" : "text-neutral-400")}
-                  />
+                  <Icon className={cn("h-3.5 w-3.5", isActive ? "text-fg" : "text-fg-subtle")} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -433,7 +438,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
           {activeTab === "image" && (
             <div className="space-y-4">
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                <label className="text-fg-muted mb-1.5 block font-mono text-[11px] font-bold tracking-wider uppercase">
                   File Format
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -449,15 +454,15 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                       className={cn(
                         "btn-press flex flex-col items-center justify-center border px-2 py-2 text-left font-mono transition-colors",
                         imageFormat === item.fmt
-                          ? "border-white bg-white font-bold text-black shadow-sm"
-                          : "bg-secondary/40 border-border text-neutral-300 hover:border-white hover:text-white",
+                          ? "border-line-strong bg-surface-inverse text-fg-inverse font-bold shadow-sm"
+                          : "bg-surface-sunken/40 border-line text-fg-muted hover:border-line-strong hover:text-fg",
                       )}
                     >
                       <span className="text-xs font-bold uppercase">{item.label}</span>
                       <span
                         className={cn(
                           "text-[9px]",
-                          imageFormat === item.fmt ? "text-black/80" : "text-neutral-400",
+                          imageFormat === item.fmt ? "text-fg-inverse/80" : "text-fg-subtle",
                         )}
                       >
                         {item.desc}
@@ -472,8 +477,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                   type="button"
                   onClick={handleExportImage}
                   disabled={isExporting}
-                  className="btn-press flex flex-1 items-center justify-center gap-2 border border-white bg-white px-3 py-2.5 font-mono text-xs font-bold text-black transition-colors hover:bg-neutral-200 disabled:opacity-50"
-                  style={{ boxShadow: "2px 2px 0 rgba(255,255,255,0.2)" }}
+                  className="btn-press border-line-strong bg-surface-inverse text-fg-inverse hover:bg-fg-muted flex flex-1 items-center justify-center gap-2 border px-3 py-2.5 font-mono text-xs font-bold transition-colors disabled:opacity-50"
                 >
                   <DownloadSimpleIcon className="h-4 w-4" />
                   <span>
@@ -485,7 +489,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                   type="button"
                   onClick={handleCopyImage}
                   disabled={isExporting}
-                  className="bg-secondary border-border btn-press flex items-center justify-center gap-2 border px-3 py-2.5 font-mono text-xs text-white transition-colors hover:bg-neutral-800"
+                  className="bg-surface-sunken border-line btn-press text-fg hover:bg-surface-hover flex items-center justify-center gap-2 border px-3 py-2.5 font-mono text-xs transition-colors"
                   title="Copy directly to clipboard"
                 >
                   <CopyIcon className="h-4 w-4" />
@@ -498,7 +502,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
           {activeTab === "video" && isMotionMedia && (
             <div className="space-y-4">
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                <label className="text-fg-muted mb-1.5 block font-mono text-[11px] font-bold tracking-wider uppercase">
                   Format
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -508,8 +512,8 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                     className={cn(
                       "btn-press flex flex-col items-center border px-2.5 py-2 font-mono text-xs transition-colors",
                       videoFormat === "mp4"
-                        ? "border-white bg-white font-bold text-black"
-                        : "bg-secondary/40 border-border text-neutral-300 hover:border-white hover:text-white",
+                        ? "border-line-strong bg-surface-inverse text-fg-inverse font-bold"
+                        : "bg-surface-sunken/40 border-line text-fg-muted hover:border-line-strong hover:text-fg",
                     )}
                   >
                     <span>MP4 (H.264)</span>
@@ -521,8 +525,8 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                     className={cn(
                       "btn-press flex flex-col items-center border px-2.5 py-2 font-mono text-xs transition-colors",
                       videoFormat === "webm"
-                        ? "border-white bg-white font-bold text-black"
-                        : "bg-secondary/40 border-border text-neutral-300 hover:border-white hover:text-white",
+                        ? "border-line-strong bg-surface-inverse text-fg-inverse font-bold"
+                        : "bg-surface-sunken/40 border-line text-fg-muted hover:border-line-strong hover:text-fg",
                     )}
                   >
                     <span>WEBM (VP9)</span>
@@ -532,7 +536,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                <label className="text-fg-muted mb-1.5 block font-mono text-[11px] font-bold tracking-wider uppercase">
                   Recording Duration
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -544,8 +548,8 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                       className={cn(
                         "btn-press border px-2.5 py-2 font-mono text-xs transition-colors",
                         recordDuration === dur
-                          ? "border-white bg-white font-bold text-black"
-                          : "bg-secondary/40 border-border text-neutral-300 hover:border-white hover:text-white",
+                          ? "border-line-strong bg-surface-inverse text-fg-inverse font-bold"
+                          : "bg-surface-sunken/40 border-line text-fg-muted hover:border-line-strong hover:text-fg",
                       )}
                     >
                       {dur} SECONDS
@@ -555,19 +559,14 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
               </div>
 
               {isRecording && (
-                <div className="space-y-1.5 border border-neutral-700 bg-neutral-900 p-3">
+                <div className="border-line-subtle bg-surface-sunken space-y-1.5 border p-3">
                   <div className="flex justify-between font-mono text-xs">
-                    <span className="font-bold text-white">
+                    <span className="text-fg font-bold">
                       Recording {videoFormat.toUpperCase()} stream...
                     </span>
-                    <span className="text-neutral-300 tabular-nums">{recordProgress}%</span>
+                    <span className="text-fg-muted tabular-nums">{recordProgress}%</span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden border border-neutral-700 bg-neutral-950">
-                    <div
-                      className="pixel-progress h-full transition-all duration-75"
-                      style={{ width: `${recordProgress}%` }}
-                    />
-                  </div>
+                  <PixelProgress value={recordProgress} />
                 </div>
               )}
 
@@ -575,7 +574,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                 type="button"
                 onClick={handleExportVideo}
                 disabled={isRecording}
-                className="btn-press flex w-full items-center justify-center gap-2 border border-white bg-white px-3 py-2.5 font-mono text-xs font-bold text-black transition-colors hover:bg-neutral-200 disabled:opacity-50"
+                className="btn-press border-line-strong bg-surface-inverse text-fg-inverse hover:bg-fg-muted flex w-full items-center justify-center gap-2 border px-3 py-2.5 font-mono text-xs font-bold transition-colors disabled:opacity-50"
               >
                 <VideoCameraIcon className="h-4 w-4" />
                 <span>
@@ -591,13 +590,13 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block font-mono text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                  <label className="text-fg-muted mb-1 block font-mono text-[11px] font-bold tracking-wider uppercase">
                     Frame Count
                   </label>
                   <select
                     value={gifFrames}
                     onChange={(e) => setGifFrames(parseInt(e.target.value, 10))}
-                    className="border-border w-full border bg-black p-2 font-mono text-xs text-white focus:border-white focus:outline-none"
+                    className="border-line bg-surface text-fg focus:border-line-strong w-full border p-2 font-mono text-xs focus:outline-none"
                   >
                     <option value="15">15 Frames</option>
                     <option value="30">30 Frames</option>
@@ -606,13 +605,13 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-mono text-[11px] font-bold tracking-wider text-neutral-300 uppercase">
+                  <label className="text-fg-muted mb-1 block font-mono text-[11px] font-bold tracking-wider uppercase">
                     Frame Rate
                   </label>
                   <select
                     value={gifFps}
                     onChange={(e) => setGifFps(parseInt(e.target.value, 10))}
-                    className="border-border w-full border bg-black p-2 font-mono text-xs text-white focus:border-white focus:outline-none"
+                    className="border-line bg-surface text-fg focus:border-line-strong w-full border p-2 font-mono text-xs focus:outline-none"
                   >
                     <option value="10">10 FPS</option>
                     <option value="15">15 FPS</option>
@@ -622,17 +621,12 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
               </div>
 
               {isExporting && (
-                <div className="space-y-1.5 border border-neutral-700 bg-neutral-900 p-3">
+                <div className="border-line-subtle bg-surface-sunken space-y-1.5 border p-3">
                   <div className="flex justify-between font-mono text-xs">
-                    <span className="font-bold text-white">Encoding GIF...</span>
-                    <span className="text-neutral-300 tabular-nums">{gifProgress}%</span>
+                    <span className="text-fg font-bold">Encoding GIF...</span>
+                    <span className="text-fg-muted tabular-nums">{gifProgress}%</span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden border border-neutral-700 bg-neutral-950">
-                    <div
-                      className="pixel-progress h-full transition-all duration-75"
-                      style={{ width: `${gifProgress}%` }}
-                    />
-                  </div>
+                  <PixelProgress value={gifProgress} />
                 </div>
               )}
 
@@ -640,7 +634,7 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
                 type="button"
                 onClick={handleExportGif}
                 disabled={isExporting}
-                className="btn-press flex w-full items-center justify-center gap-2 border border-white bg-white px-3 py-2.5 font-mono text-xs font-bold text-black transition-colors hover:bg-neutral-200 disabled:opacity-50"
+                className="btn-press border-line-strong bg-surface-inverse text-fg-inverse hover:bg-fg-muted flex w-full items-center justify-center gap-2 border px-3 py-2.5 font-mono text-xs font-bold transition-colors disabled:opacity-50"
               >
                 <FilmStripIcon className="h-4 w-4" />
                 <span>{isExporting ? `ENCODING (${gifProgress}%)...` : "EXPORT ANIMATED GIF"}</span>

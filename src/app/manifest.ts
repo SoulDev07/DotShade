@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { DEFAULT_THEME, THEMES } from "@/theme/tokens";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -7,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Browser-based hardware dithering tool for images, video, and webcams.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a0c",
-    theme_color: "#0a0a0c",
+    background_color: THEMES[DEFAULT_THEME].surface,
+    theme_color: THEMES[DEFAULT_THEME].surface,
     icons: [
       {
         src: "/icon.svg",

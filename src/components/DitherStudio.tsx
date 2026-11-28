@@ -36,10 +36,15 @@ export function DitherStudio() {
   useDecodedImage();
   usePasteImage();
   useStudioHotkeys({ isExportOpen, openExport, closeExport, toggleFullscreen });
-  useEffect(() => stopWebcam, []);
+  useEffect(
+    () => () => {
+      stopWebcam();
+    },
+    [],
+  );
 
   return (
-    <div className="bg-background text-foreground flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden font-sans select-none sm:flex-row">
+    <div className="bg-surface text-fg flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden font-sans select-none sm:flex-row">
       <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         <StudioHeader
           isFullscreen={isFullscreen}

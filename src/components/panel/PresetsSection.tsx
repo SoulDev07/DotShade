@@ -3,6 +3,8 @@ import { memo, useMemo, useState } from "react";
 import { getPresetSwatches, PRESET_CATEGORIES, PRESETS } from "@/engine/presets";
 import { cn } from "@/lib/utils";
 import { useStudioStore } from "@/state/studio-store";
+import { SelectableCard } from "../ui/SelectableCard";
+import { ToggleChip } from "../ui/ToggleChip";
 
 export const PresetsSection = memo(function PresetsSection() {
   const activePresetId = useStudioStore((st) => st.activePresetId);
@@ -31,22 +33,22 @@ export const PresetsSection = memo(function PresetsSection() {
   }, [presetCategory, presetSearch]);
 
   return (
-    <div className="space-y-3.5 bg-black/40 p-3.5 sm:p-4">
+    <div className="bg-surface/40 space-y-3.5 p-3.5 sm:p-4">
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+          <MagnifyingGlassIcon className="text-fg-subtle pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
           <input
             type="text"
             value={presetSearch}
             onChange={(e) => setPresetSearch(e.target.value)}
             placeholder="Search presets (Game Boy, 1-Bit...)"
-            className="border-border w-full border bg-black py-2 pr-8 pl-9 font-mono text-xs text-white transition-colors placeholder:text-neutral-500 focus:border-white focus:outline-none"
+            className="border-line bg-surface text-fg placeholder:text-fg-subtle focus:border-line-strong w-full border py-2 pr-8 pl-9 font-mono text-xs transition-colors focus:outline-none"
           />
           {presetSearch && (
             <button
               type="button"
               onClick={() => setPresetSearch("")}
-              className="absolute top-1/2 right-2 -translate-y-1/2 p-0.5 text-neutral-400 hover:text-white"
+              className="text-fg-subtle hover:text-fg absolute top-1/2 right-2 -translate-y-1/2 p-0.5"
               title="Clear search"
             >
               <XIcon className="h-3.5 w-3.5" />
@@ -58,10 +60,10 @@ export const PresetsSection = memo(function PresetsSection() {
           onClick={() => {
             applyPreset(PRESETS[Math.floor(Math.random() * PRESETS.length)].id);
           }}
-          className="bg-secondary/60 border-border btn-press flex shrink-0 items-center gap-1.5 border px-2.5 py-2 font-mono text-xs font-bold text-neutral-200 transition-colors hover:border-neutral-400 hover:bg-neutral-800 hover:text-white"
+          className="bg-surface-sunken/60 border-line btn-press text-fg-muted hover:border-fg-subtle hover:bg-surface-hover hover:text-fg flex shrink-0 items-center gap-1.5 border px-2.5 py-2 font-mono text-xs font-bold transition-colors"
           title="Apply random curated preset"
         >
-          <DiceFiveIcon className="text-primary h-3.5 w-3.5" />
+          <DiceFiveIcon className="text-fg h-3.5 w-3.5" />
           <span className="hidden sm:inline">RANDOM</span>
         </button>
       </div>
@@ -71,27 +73,22 @@ export const PresetsSection = memo(function PresetsSection() {
           const isSelected = presetCategory === cat.id;
           const count = cat.id === "all" ? PRESETS.length : categoryCounts[cat.id];
           return (
-            <button
+            <ToggleChip
               key={cat.id}
-              type="button"
+              selected={isSelected}
               onClick={() => setPresetCategory(cat.id)}
-              className={cn(
-                "btn-press flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-xs whitespace-nowrap transition-all",
-                isSelected
-                  ? "border border-white bg-white font-bold text-black"
-                  : "bg-secondary/40 hover:bg-secondary/70 border-border border text-neutral-300 hover:text-white",
-              )}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs whitespace-nowrap"
             >
               <span>{cat.label}</span>
               <span
                 className={cn(
                   "px-1 text-[10px] font-bold",
-                  isSelected ? "text-black/80" : "text-neutral-400",
+                  isSelected ? "text-fg-inverse/80" : "text-fg-subtle",
                 )}
               >
                 {count}
               </span>
-            </button>
+            </ToggleChip>
           );
         })}
       </div>
@@ -101,49 +98,45 @@ export const PresetsSection = memo(function PresetsSection() {
           const isCurrent = activePresetId === preset.id;
 
           return (
-            <button
+            <SelectableCard
               key={preset.id}
-              type="button"
+              selected={isCurrent}
+              variant="outline"
               onClick={() => applyPreset(preset.id)}
-              className={cn(
-                "btn-press group relative flex w-full flex-col gap-1.5 border p-2.5 text-left transition-all",
-                isCurrent
-                  ? "border-2 border-white bg-neutral-900 shadow-sm"
-                  : "bg-secondary/30 hover:bg-secondary/70 border-border hover:border-neutral-400",
-              )}
+              className="group relative flex w-full flex-col gap-1.5 p-2.5"
             >
               <div className="flex w-full items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <span
                     className={cn(
                       "truncate font-mono text-xs font-bold transition-colors",
-                      isCurrent ? "text-white" : "text-foreground group-hover:text-white",
+                      isCurrent ? "text-fg" : "text-fg group-hover:text-fg",
                     )}
                   >
                     {preset.name}
                   </span>
-                  <span className="bg-secondary border-border shrink-0 border px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-neutral-300 uppercase">
+                  <span className="bg-surface-sunken border-line text-fg-muted shrink-0 border px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider uppercase">
                     {preset.category}
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  {isCurrent && <CheckIcon className="h-4 w-4 shrink-0 font-bold text-white" />}
-                  <div className="border-border flex h-3 w-16 overflow-hidden border">
+                  {isCurrent && <CheckIcon className="text-fg h-4 w-4 shrink-0 font-bold" />}
+                  <div className="border-line flex h-3 w-16 overflow-hidden border">
                     {getPresetSwatches(preset).map((c, i) => (
                       <div key={i} className="h-full flex-1" style={{ backgroundColor: c }} />
                     ))}
                   </div>
                 </div>
               </div>
-              <span className="line-clamp-1 font-mono text-[11px] text-neutral-400">
+              <span className="text-fg-subtle line-clamp-1 font-mono text-[11px]">
                 {preset.desc}
               </span>
-            </button>
+            </SelectableCard>
           );
         })}
 
         {filteredPresets.length === 0 && (
-          <div className="border-border space-y-1.5 border border-dashed p-4 text-center font-mono text-xs text-neutral-400">
+          <div className="border-line text-fg-subtle space-y-1.5 border border-dashed p-4 text-center font-mono text-xs">
             <p>No presets found matching "{presetSearch}"</p>
             <button
               type="button"
@@ -151,7 +144,7 @@ export const PresetsSection = memo(function PresetsSection() {
                 setPresetSearch("");
                 setPresetCategory("all");
               }}
-              className="text-xs font-bold text-white hover:underline"
+              className="text-fg text-xs font-bold hover:underline"
             >
               Reset filters
             </button>

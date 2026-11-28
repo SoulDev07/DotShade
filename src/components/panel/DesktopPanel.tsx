@@ -22,20 +22,20 @@ export const DesktopPanel = memo(function DesktopPanel() {
 
   return (
     <aside
-      className="bg-card border-border flex h-full shrink-0 flex-col overflow-hidden border-l select-none sm:w-[320px] md:w-[350px] lg:w-[380px] xl:w-[410px]"
+      className="bg-surface-raised border-line flex h-full shrink-0 flex-col overflow-hidden border-l select-none sm:w-[320px] md:w-[350px] lg:w-[380px] xl:w-[410px]"
       style={{ borderLeftWidth: "1px" }}
     >
-      <div className="border-border flex h-11 shrink-0 items-center justify-between border-b bg-neutral-950 px-4">
+      <div className="border-line bg-surface-raised flex h-11 shrink-0 items-center justify-between border-b px-4">
         <div className="flex items-center gap-2.5">
-          <span className="inline-block h-2 w-2 bg-white" />
-          <span className="font-mono text-xs font-bold tracking-wider text-white uppercase sm:text-[13px]">
+          <span className="bg-surface-inverse inline-block h-2 w-2" />
+          <span className="text-fg font-mono text-xs font-bold tracking-wider uppercase sm:text-[13px]">
             STUDIO CONTROLS
           </span>
         </div>
       </div>
 
-      <div className="divide-border text-foreground/90 flex-1 divide-y overflow-y-auto text-xs">
-        <section className="bg-card">
+      <div className="divide-line text-fg/90 flex-1 divide-y overflow-y-auto text-xs">
+        <section className="bg-surface-raised">
           <SectionHeader
             title="SOURCE MEDIA"
             icon={ImageIcon}
@@ -45,7 +45,7 @@ export const DesktopPanel = memo(function DesktopPanel() {
           {openSections.media && <MediaSection />}
         </section>
 
-        <section className="bg-card">
+        <section className="bg-surface-raised">
           <SectionHeader
             title="DITHER MATRIX & ENGINE"
             icon={SlidersIcon}
@@ -55,7 +55,7 @@ export const DesktopPanel = memo(function DesktopPanel() {
           {openSections.dither && <DitherSection />}
         </section>
 
-        <section className="bg-card">
+        <section className="bg-surface-raised">
           <SectionHeader
             title="COLOR & PALETTES"
             icon={PaletteIcon}
@@ -65,7 +65,7 @@ export const DesktopPanel = memo(function DesktopPanel() {
           {openSections.color && <ColorSection />}
         </section>
 
-        <section className="bg-card">
+        <section className="bg-surface-raised">
           <SectionHeader
             title="STYLE PRESETS"
             icon={BookmarkIcon}
@@ -75,7 +75,7 @@ export const DesktopPanel = memo(function DesktopPanel() {
           {openSections.presets && <PresetsSection />}
         </section>
 
-        <section className="bg-card">
+        <section className="bg-surface-raised">
           <SectionHeader
             title="FRAMING & ADJUSTMENTS"
             icon={SunIcon}

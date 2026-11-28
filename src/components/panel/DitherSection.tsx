@@ -1,9 +1,9 @@
 import { CheckIcon, CpuIcon, LightningIcon, StackIcon } from "@phosphor-icons/react";
 import { memo } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { cn } from "@/lib/utils";
 import { useStudioStore } from "@/state/studio-store";
 import { SegmentedControl } from "../ui/SegmentedControl";
+import { SelectableCard } from "../ui/SelectableCard";
 import { SliderControl } from "../ui/SliderControl";
 
 export const DitherSection = memo(function DitherSection() {
@@ -22,9 +22,9 @@ export const DitherSection = memo(function DitherSection() {
   const setStyle = useStudioStore((st) => st.setStyle);
 
   return (
-    <div className="space-y-4 bg-black/40 p-3.5 sm:p-4">
+    <div className="bg-surface/40 space-y-4 p-3.5 sm:p-4">
       <div className="space-y-1.5">
-        <label className="block font-mono text-xs font-bold tracking-wider text-neutral-200 uppercase">
+        <label className="text-fg-muted block font-mono text-xs font-bold tracking-wider uppercase">
           Rendering Engine
         </label>
         <SegmentedControl
@@ -40,7 +40,7 @@ export const DitherSection = memo(function DitherSection() {
 
       {style.engine !== "cpu" ? (
         <div className="space-y-1.5">
-          <label className="block font-mono text-xs font-bold tracking-wider text-neutral-200 uppercase">
+          <label className="text-fg-muted block font-mono text-xs font-bold tracking-wider uppercase">
             Matrix Pattern
           </label>
           <div className="grid grid-cols-2 gap-1.5">
@@ -58,29 +58,24 @@ export const DitherSection = memo(function DitherSection() {
             ).map((item) => {
               const isSelected = style.ditherType === item.id;
               return (
-                <button
+                <SelectableCard
                   key={item.id}
-                  type="button"
+                  selected={isSelected}
                   onClick={() => setStyle({ ditherType: item.id })}
-                  className={cn(
-                    "btn-press flex items-center justify-between border px-3 py-2.5 text-left font-mono text-xs font-bold transition-all",
-                    isSelected
-                      ? "border-white bg-white text-black shadow-sm"
-                      : "bg-secondary/40 border-border text-foreground hover:border-white hover:text-white",
-                  )}
+                  className="flex items-center justify-between px-3 py-2.5 text-xs font-bold"
                 >
                   <span className="truncate">{item.label}</span>
                   {isSelected && (
-                    <CheckIcon className="ml-1 h-4 w-4 shrink-0 font-bold text-black" />
+                    <CheckIcon className="text-fg-inverse ml-1 h-4 w-4 shrink-0 font-bold" />
                   )}
-                </button>
+                </SelectableCard>
               );
             })}
           </div>
         </div>
       ) : (
         <div className="space-y-1.5">
-          <label className="block font-mono text-xs font-bold tracking-wider text-neutral-200 uppercase">
+          <label className="text-fg-muted block font-mono text-xs font-bold tracking-wider uppercase">
             Diffusion Algorithm
           </label>
           <div className="grid grid-cols-2 gap-1.5">
@@ -97,29 +92,24 @@ export const DitherSection = memo(function DitherSection() {
             ).map((item) => {
               const isSelected = style.cpuAlgorithm === item.id;
               return (
-                <button
+                <SelectableCard
                   key={item.id}
-                  type="button"
+                  selected={isSelected}
                   onClick={() => setStyle({ cpuAlgorithm: item.id })}
-                  className={cn(
-                    "btn-press flex items-center justify-between border px-3 py-2.5 text-left font-mono text-xs font-bold transition-all",
-                    isSelected
-                      ? "border-white bg-white text-black shadow-sm"
-                      : "bg-secondary/40 border-border text-foreground hover:border-white hover:text-white",
-                  )}
+                  className="flex items-center justify-between px-3 py-2.5 text-xs font-bold"
                 >
                   <span className="truncate">{item.label}</span>
                   {isSelected && (
-                    <CheckIcon className="ml-1 h-4 w-4 shrink-0 font-bold text-black" />
+                    <CheckIcon className="text-fg-inverse ml-1 h-4 w-4 shrink-0 font-bold" />
                   )}
-                </button>
+                </SelectableCard>
               );
             })}
           </div>
         </div>
       )}
 
-      <div className="border-border/60 space-y-3.5 border-t pt-2.5">
+      <div className="border-line/60 space-y-3.5 border-t pt-2.5">
         <SliderControl
           setting="pxSize"
           label="Pixel Size"
@@ -154,14 +144,14 @@ export const DitherSection = memo(function DitherSection() {
         )}
       </div>
 
-      <div className="border-border/60 border-t pt-2.5">
-        <label className="bg-secondary/40 border-border flex cursor-pointer items-center justify-between border p-2.5 font-mono text-xs transition-colors hover:border-white">
-          <span className="font-bold tracking-wide text-white uppercase">▸ Invert Output</span>
+      <div className="border-line/60 border-t pt-2.5">
+        <label className="bg-surface-sunken/40 border-line hover:border-line-strong flex cursor-pointer items-center justify-between border p-2.5 font-mono text-xs transition-colors">
+          <span className="text-fg font-bold tracking-wide uppercase">▸ Invert Output</span>
           <input
             type="checkbox"
             checked={style.inverted}
             onChange={(e) => setStyle({ inverted: e.target.checked })}
-            className="border-border focus:ring-ring h-4 w-4 cursor-pointer bg-black text-white accent-white focus:ring-offset-0"
+            className="border-line focus:ring-focus bg-surface text-fg accent-fg h-4 w-4 cursor-pointer focus:ring-offset-0"
           />
         </label>
       </div>

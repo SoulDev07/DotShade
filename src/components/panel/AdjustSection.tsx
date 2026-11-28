@@ -28,9 +28,9 @@ export const AdjustSection = memo(function AdjustSection() {
   const resetAdjustments = useStudioStore((st) => st.resetAdjustments);
 
   return (
-    <div className="space-y-4 bg-black/40 p-3.5 sm:p-4">
+    <div className="bg-surface/40 space-y-4 p-3.5 sm:p-4">
       <div className="space-y-1.5">
-        <label className="block font-mono text-xs font-bold tracking-wider text-neutral-200 uppercase">
+        <label className="text-fg-muted block font-mono text-xs font-bold tracking-wider uppercase">
           Framing & Fit
         </label>
         <SegmentedControl
@@ -44,7 +44,7 @@ export const AdjustSection = memo(function AdjustSection() {
         />
       </div>
 
-      <div className="border-border/60 space-y-3.5 border-t pt-2.5">
+      <div className="border-line/60 space-y-3.5 border-t pt-2.5">
         <SliderControl
           setting="scale"
           label="Scale"
@@ -62,16 +62,16 @@ export const AdjustSection = memo(function AdjustSection() {
         />
       </div>
 
-      <div className="border-border/60 space-y-3.5 border-t pt-2.5">
+      <div className="border-line/60 space-y-3.5 border-t pt-2.5">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-neutral-200 uppercase">
-            <SunIcon className="h-4 w-4 text-neutral-400" />
+          <span className="text-fg-muted flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider uppercase">
+            <SunIcon className="text-fg-subtle h-4 w-4" />
             Tone & Contrast
           </span>
           <button
             type="button"
             onClick={resetAdjustments}
-            className="btn-press flex items-center gap-1 font-mono text-xs font-bold text-neutral-400 transition-colors hover:text-white"
+            className="btn-press text-fg-subtle hover:text-fg flex items-center gap-1 font-mono text-xs font-bold transition-colors"
             title="Reset adjustments to defaults"
           >
             <ArrowCounterClockwiseIcon className="h-3 w-3" />

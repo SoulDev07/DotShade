@@ -17,7 +17,7 @@ export function ColorSwatchPicker({ label, color, onChange, className }: ColorSw
   return (
     <div
       className={cn(
-        "bg-secondary/40 border-border flex items-center justify-between border p-2 transition-colors hover:border-white/50",
+        "bg-surface-sunken/40 border-line hover:border-line-strong/50 flex items-center justify-between border p-2 transition-colors",
         className,
       )}
     >
@@ -26,13 +26,14 @@ export function ColorSwatchPicker({ label, color, onChange, className }: ColorSw
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="btn-press relative block h-8 w-8 cursor-pointer overflow-hidden border border-white/60 shadow-inner"
+            className="btn-press border-line-strong/60 relative block h-8 w-8 cursor-pointer overflow-hidden border shadow-inner"
             style={{ backgroundColor: color }}
             title={`Change ${label} color`}
           />
           <input
             ref={inputRef}
             type="color"
+            aria-label={`${label} color picker`}
             value={color}
             onChange={(e) => onChange(e.target.value)}
             className="pointer-events-none absolute inset-0 h-0 w-0 cursor-pointer opacity-0"
@@ -40,10 +41,10 @@ export function ColorSwatchPicker({ label, color, onChange, className }: ColorSw
         </div>
 
         <div className="flex flex-col">
-          <span className="text-foreground font-mono text-xs font-bold tracking-wide uppercase">
+          <span className="text-fg font-mono text-xs font-bold tracking-wide uppercase">
             {label}
           </span>
-          <span className="font-mono text-[11px] tracking-wider text-neutral-400 uppercase">
+          <span className="text-fg-subtle font-mono text-[11px] tracking-wider uppercase">
             {color}
           </span>
         </div>
@@ -51,6 +52,7 @@ export function ColorSwatchPicker({ label, color, onChange, className }: ColorSw
 
       <input
         type="text"
+        aria-label={`${label} hex code`}
         value={color}
         maxLength={7}
         onChange={(e) => {
@@ -59,7 +61,7 @@ export function ColorSwatchPicker({ label, color, onChange, className }: ColorSw
             onChange(val);
           }
         }}
-        className="border-border w-20 border bg-black px-2 py-1 text-center font-mono text-xs text-white uppercase focus:border-white focus:outline-none"
+        className="border-line bg-surface text-fg focus:border-line-strong w-20 border px-2 py-1 text-center font-mono text-xs uppercase focus:outline-none"
       />
     </div>
   );
@@ -98,7 +100,7 @@ export function DualColorPicker({
           <button
             type="button"
             onClick={onSwap}
-            className="bg-secondary border-border text-foreground btn-press absolute top-1/2 right-3 z-10 -translate-y-1/2 border p-2 shadow-md transition-colors hover:bg-neutral-800 hover:text-white"
+            className="bg-surface-sunken border-line text-fg btn-press hover:bg-surface-hover hover:text-fg absolute top-1/2 right-3 z-10 -translate-y-1/2 border p-2 shadow-md transition-colors"
             title="Swap foreground & background colors"
           >
             <ArrowsLeftRightIcon className="h-4 w-4" />

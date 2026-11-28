@@ -54,14 +54,14 @@ export function SliderControl({
   return (
     <div className={cn("space-y-1.5 select-none", className)}>
       <div className="flex items-center justify-between font-mono text-xs">
-        <span className="font-bold tracking-wide text-neutral-200 uppercase">{label}</span>
+        <span className="text-fg-muted font-bold tracking-wide uppercase">{label}</span>
 
         <div className="flex items-center gap-1.5">
           {Math.abs(value - defaultValue) > 0.0001 && (
             <button
               type="button"
               onClick={() => onChange(defaultValue)}
-              className="p-0.5 text-neutral-400 transition-colors hover:text-white"
+              className="text-fg-subtle hover:text-fg p-0.5 transition-colors"
               title={`Reset to default (${defaultValue}${unit ? ` ${unit}` : ""})`}
             >
               <ArrowCounterClockwiseIcon className="h-3 w-3" />
@@ -85,13 +85,13 @@ export function SliderControl({
                   setInputValue(value.toString());
                 }
               }}
-              className="w-16 border border-white bg-black px-1.5 py-0.5 text-right font-mono text-xs text-white outline-none"
+              className="border-line-strong bg-surface text-fg w-16 border px-1.5 py-0.5 text-right font-mono text-xs outline-none"
             />
           ) : (
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="font-mono text-xs font-bold text-white tabular-nums transition-colors hover:text-neutral-300 hover:underline"
+              className="text-fg hover:text-fg-muted font-mono text-xs font-bold tabular-nums transition-colors hover:underline"
               title="Click to edit value"
             >
               {formattedDisplay}
@@ -101,12 +101,13 @@ export function SliderControl({
       </div>
 
       <div className="group relative flex h-5 w-full cursor-pointer items-center select-none">
-        <div className="absolute inset-x-0 h-2 overflow-hidden border border-neutral-700 bg-neutral-900">
+        <div className="border-line-subtle bg-surface-sunken absolute inset-x-0 h-2 overflow-hidden border">
           <div className="pixel-progress h-full" style={{ width: `${percentage}%` }} />
         </div>
 
         <input
           type="range"
+          aria-label={label}
           min={min}
           max={max}
           step={step}
@@ -116,7 +117,7 @@ export function SliderControl({
         />
 
         <div
-          className="pointer-events-none absolute z-20 -ml-2 h-4 w-4 border border-black bg-white shadow transition-transform duration-75 group-hover:scale-110"
+          className="border-surface bg-surface-inverse pointer-events-none absolute z-20 -ml-2 h-4 w-4 border shadow transition-transform duration-75 group-hover:scale-110"
           style={{ left: `${percentage}%` }}
         />
       </div>

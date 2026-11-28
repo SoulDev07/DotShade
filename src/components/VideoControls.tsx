@@ -115,13 +115,14 @@ export const VideoControls = React.memo(function VideoControls({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2.5 border-2 border-white bg-black p-3.5 text-white shadow-[4px_4px_0px_rgba(0,0,0,0.9)]",
+        "border-line-strong bg-surface text-fg shadow-hard-lg flex flex-col gap-2.5 border-2 p-3.5",
         className,
       )}
     >
       <div className="group/bar relative flex h-6 cursor-pointer touch-pan-x items-center">
         <input
           type="range"
+          aria-label="Seek video"
           min={0}
           max={hasSeekableDuration ? duration : 1}
           step={0.01}
@@ -130,9 +131,9 @@ export const VideoControls = React.memo(function VideoControls({
           disabled={!hasSeekableDuration}
           className="absolute inset-0 z-10 w-full cursor-pointer opacity-0 disabled:cursor-default"
         />
-        <div className="h-1.5 w-full overflow-hidden border border-neutral-700 bg-neutral-900">
+        <div className="border-line-subtle bg-surface-sunken h-1.5 w-full overflow-hidden border">
           <div
-            className="pixel-progress h-full transition-all duration-75 ease-out"
+            className="pixel-progress ease-step h-full transition-all duration-75"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -143,7 +144,7 @@ export const VideoControls = React.memo(function VideoControls({
           <button
             type="button"
             onClick={togglePlay}
-            className="btn-press border border-white bg-white p-1.5 font-bold text-black transition-colors hover:bg-neutral-200"
+            className="btn-press border-line-strong bg-surface-inverse text-fg-inverse hover:bg-fg-muted border p-1.5 font-bold transition-colors"
             title={isPlaying ? "Pause (Space)" : "Play (Space)"}
           >
             {isPlaying ? (
@@ -158,31 +159,32 @@ export const VideoControls = React.memo(function VideoControls({
             onClick={() => {
               if (videoRef.current) videoRef.current.currentTime = 0;
             }}
-            className="btn-press border border-neutral-700 bg-neutral-900 p-1.5 text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white"
+            className="btn-press border-line-subtle bg-surface-sunken text-fg-muted hover:bg-surface-hover hover:text-fg border p-1.5 transition-colors"
             title="Restart"
           >
             <ArrowCounterClockwiseIcon className="h-3.5 w-3.5" />
           </button>
 
-          <span className="pl-1 font-mono text-[10px] tracking-tight text-neutral-300 tabular-nums sm:text-[11px]">
+          <span className="text-fg-muted pl-1 font-mono text-[10px] tracking-tight tabular-nums sm:text-[11px]">
             {hasSeekableDuration ? (
               <>
-                {formatTime(currentTime)} <span className="text-neutral-500">/</span>{" "}
+                {formatTime(currentTime)} <span className="text-fg-subtle">/</span>{" "}
                 {formatTime(duration)}
               </>
             ) : (
-              <span className="font-bold tracking-widest text-red-400">● LIVE</span>
+              <span className="text-live font-bold tracking-widest">● LIVE</span>
             )}
           </span>
         </div>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
-          <div className="flex items-center gap-1 border border-neutral-700 bg-neutral-900 px-1.5 py-0.5">
-            <SpeedometerIcon className="h-3 w-3 text-neutral-400" />
+          <div className="border-line-subtle bg-surface-sunken flex items-center gap-1 border px-1.5 py-0.5">
+            <SpeedometerIcon className="text-fg-subtle h-3 w-3" />
             <select
+              aria-label="Playback speed"
               value={playbackRate}
               onChange={(e) => changeRate(parseFloat(e.target.value))}
-              className="cursor-pointer bg-transparent font-mono text-[10px] text-white focus:outline-none sm:text-[11px]"
+              className="text-fg cursor-pointer bg-transparent font-mono text-[10px] focus:outline-none sm:text-[11px]"
             >
               <option value="0.25">0.25x</option>
               <option value="0.5">0.5x</option>
@@ -198,8 +200,8 @@ export const VideoControls = React.memo(function VideoControls({
             className={cn(
               "btn-press border p-1.5 transition-colors",
               isLooping
-                ? "border-white bg-white text-black"
-                : "border-neutral-700 text-neutral-400 hover:border-neutral-500 hover:text-white",
+                ? "border-line-strong bg-surface-inverse text-fg-inverse"
+                : "border-line-subtle text-fg-subtle hover:border-fg-subtle hover:text-fg",
             )}
             title="Toggle Loop"
           >
@@ -209,7 +211,7 @@ export const VideoControls = React.memo(function VideoControls({
           <button
             type="button"
             onClick={toggleMute}
-            className="btn-press border border-neutral-700 bg-neutral-900 p-1.5 text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white"
+            className="btn-press border-line-subtle bg-surface-sunken text-fg-muted hover:bg-surface-hover hover:text-fg border p-1.5 transition-colors"
             title={isMuted ? "Unmute" : "Mute"}
           >
             {isMuted ? (
