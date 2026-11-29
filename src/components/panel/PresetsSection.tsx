@@ -1,8 +1,11 @@
 import { CheckIcon, DiceFiveIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { memo, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { getPresetSwatches, PRESET_CATEGORIES, PRESETS } from "@/engine/presets";
 import { cn } from "@/lib/utils";
 import { useStudioStore } from "@/state/studio-store";
+import { applyStyleCode } from "@/state/style-url";
+import { Button } from "../ui/Button";
 import { SelectableCard } from "../ui/SelectableCard";
 import { ToggleChip } from "../ui/ToggleChip";
 
@@ -32,8 +35,35 @@ export const PresetsSection = memo(function PresetsSection() {
     });
   }, [presetCategory, presetSearch]);
 
+  const [styleCode, setStyleCode] = useState("");
+  const handleApplyCode = () => {
+    if (applyStyleCode(styleCode)) {
+      setStyleCode("");
+      toast.success("Style applied");
+    } else {
+      toast.error("That style code is empty or invalid.");
+    }
+  };
+
   return (
     <div className="bg-surface/40 space-y-3.5 p-3.5 sm:p-4">
+      <div className="flex items-center gap-2">
+        <input
+          type="text"
+          value={styleCode}
+          onChange={(e) => setStyleCode(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") handleApplyCode();
+          }}
+          placeholder="Apply style code or link"
+          aria-label="Style code or link"
+          className="border-line bg-surface text-fg placeholder:text-fg-subtle focus:border-line-strong w-full border px-2.5 py-2 font-mono text-xs transition-colors focus:outline-none"
+        />
+        <Button variant="secondary" size="md" onClick={handleApplyCode} className="shrink-0">
+          APPLY
+        </Button>
+      </div>
+
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <MagnifyingGlassIcon className="text-fg-subtle pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />

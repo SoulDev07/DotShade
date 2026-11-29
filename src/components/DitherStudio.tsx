@@ -8,6 +8,7 @@ import { useDecodedImage } from "@/hooks/useDecodedImage";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { usePasteImage } from "@/hooks/usePasteImage";
 import { useStudioHotkeys } from "@/hooks/useStudioHotkeys";
+import { useStyleUrlSync } from "@/hooks/useStyleUrlSync";
 import { stopWebcam } from "@/state/media-actions";
 import { StudioPanel } from "./panel/StudioPanel";
 import { Stage } from "./studio/Stage";
@@ -35,6 +36,7 @@ export function DitherStudio() {
 
   useDecodedImage();
   usePasteImage();
+  useStyleUrlSync();
   useStudioHotkeys({ isExportOpen, openExport, closeExport, toggleFullscreen });
   useEffect(
     () => () => {

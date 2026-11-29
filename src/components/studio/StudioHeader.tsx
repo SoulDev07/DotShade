@@ -6,13 +6,14 @@ import {
   DownloadSimpleIcon,
   EyeIcon,
   EyeSlashIcon,
+  ShareNetworkIcon,
   SquareSplitHorizontalIcon,
 } from "@phosphor-icons/react";
 import { memo, useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 import { cn } from "@/lib/utils";
-import { randomizeStudio, resetStudio, toggleOriginal } from "@/state/media-actions";
+import { copyShareLink, randomizeStudio, resetStudio, toggleOriginal } from "@/state/media-actions";
 import { useStudioStore } from "@/state/studio-store";
 import { DotShadeLogo } from "../ui/DotShadeLogo";
 import { MobileOptionsMenu } from "./MobileOptionsMenu";
@@ -221,6 +222,16 @@ export const StudioHeader = memo(function StudioHeader({
             +
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={copyShareLink}
+          className="bg-surface-sunken border-line btn-press text-fg-muted hover:border-fg-subtle hover:bg-surface-hover hover:text-fg hidden items-center gap-1 border px-2 py-1 font-mono text-xs transition-colors xl:flex"
+          title="Copy a link to this style"
+        >
+          <ShareNetworkIcon className="h-3.5 w-3.5" />
+          <span className="font-bold">SHARE</span>
+        </button>
 
         <button
           type="button"

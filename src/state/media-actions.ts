@@ -90,6 +90,16 @@ export function resetStudio() {
   toast.info("Settings reset to defaults");
 }
 
+export async function copyShareLink() {
+  const { getShareUrl } = await import("./style-url");
+  try {
+    await navigator.clipboard.writeText(getShareUrl());
+    toast.success("Style link copied", { description: "Opens with this style on any image." });
+  } catch {
+    toast.error("Could not copy the link.");
+  }
+}
+
 export function randomizeStudio() {
   const { pattern, paletteName } = useStudioStore.getState().randomize();
   toast.success(`Randomized: ${pattern.toUpperCase()} • ${paletteName}`);

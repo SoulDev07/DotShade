@@ -3,10 +3,11 @@ import {
   CornersInIcon,
   CornersOutIcon,
   DotsThreeVerticalIcon,
+  ShareNetworkIcon,
 } from "@phosphor-icons/react";
 import { memo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { resetStudio } from "@/state/media-actions";
+import { copyShareLink, resetStudio } from "@/state/media-actions";
 import { useStudioStore } from "@/state/studio-store";
 
 interface MobileOptionsMenuProps {
@@ -111,6 +112,18 @@ export const MobileOptionsMenu = memo(function MobileOptionsMenu({
             </div>
 
             <div className="border-line-subtle flex flex-col gap-1 border-t pt-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  copyShareLink();
+                  setIsOpen(false);
+                }}
+                className="border-line bg-surface-sunken text-fg-muted hover:bg-surface-hover hover:text-fg flex w-full items-center justify-between border px-2 py-1.5 font-mono text-[11px]"
+              >
+                <span>SHARE STYLE</span>
+                <ShareNetworkIcon className="h-3.5 w-3.5" />
+              </button>
+
               <button
                 type="button"
                 onClick={() => {

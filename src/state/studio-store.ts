@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { DEFAULT_FRAME, DEFAULT_SOURCE, DEFAULT_STYLE } from "@/engine/defaults";
 import { getPaletteRoles, PALETTE_MAP, RETRO_PALETTES } from "@/engine/palettes";
-import { PRESET_MAP, resolvePresetStyle } from "@/engine/presets";
+import { findMatchingPresetId, PRESET_MAP, resolvePresetStyle } from "@/engine/presets";
 import {
   COLOR_MODES,
   DITHER_PATTERNS,
@@ -42,6 +42,7 @@ interface StudioState {
   setFrame: (partial: Partial<FrameSettings>) => void;
   setSource: (partial: Partial<SourceState>) => void;
   applyPreset: (id: string) => void;
+  applyStyle: (style: StyleSettings) => void;
   applyPalette: (id: string) => void;
   randomize: () => { pattern: string; paletteName: string };
   resetAll: () => void;
@@ -112,6 +113,8 @@ export const useStudioStore = create<StudioState>()(
         };
       });
     },
+
+    applyStyle: (style) => set({ style, activePresetId: findMatchingPresetId(style) }),
 
     applyPalette: (id) => {
       const pal = PALETTE_MAP.get(id);
