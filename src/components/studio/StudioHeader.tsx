@@ -10,10 +10,15 @@ import {
   SquareSplitHorizontalIcon,
 } from "@phosphor-icons/react";
 import { memo, useCallback, useEffect, useRef } from "react";
-import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 import { cn } from "@/lib/utils";
-import { copyShareLink, randomizeStudio, resetStudio, toggleOriginal } from "@/state/media-actions";
+import {
+  copyShareLink,
+  randomizeStudio,
+  resetStudio,
+  toggleOriginal,
+  toggleSplit,
+} from "@/state/media-actions";
 import { useStudioStore } from "@/state/studio-store";
 import { DotShadeLogo } from "../ui/DotShadeLogo";
 import { MobileOptionsMenu } from "./MobileOptionsMenu";
@@ -90,17 +95,17 @@ export const StudioHeader = memo(function StudioHeader({
   }, []);
 
   return (
-    <header className="border-line bg-surface-raised z-30 flex h-12 shrink-0 items-center justify-between gap-1.5 border-b px-2.5 sm:gap-3 sm:px-4">
+    <header className="border-line bg-surface-raised z-30 flex h-12 shrink-0 items-center justify-between gap-1.5 border-b px-2.5 sm:gap-2 sm:px-4">
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
         <DotShadeLogo size={18} />
-        <span className="text-fg font-mono text-xs font-bold tracking-wider uppercase">
+        <span className="text-fg hidden font-mono text-xs font-bold tracking-wider uppercase lg:inline">
           DotShade
         </span>
-        <span className="bg-surface-sunken border-line text-fg hidden border px-2 py-0.5 font-mono text-[10px] font-medium uppercase sm:inline-block">
+        <span className="bg-surface-sunken border-line text-fg hidden border px-2 py-0.5 font-mono text-[10px] font-medium uppercase lg:inline-block">
           {engine}
         </span>
         {mediaDimensions && (
-          <span className="text-fg-subtle border-line hidden border-l pl-2.5 font-mono text-[10px] md:inline-block">
+          <span className="text-fg-subtle border-line hidden border-l pl-2.5 font-mono text-[10px] 2xl:inline-block">
             {mediaDimensions.width} × {mediaDimensions.height} px
           </span>
         )}
@@ -126,15 +131,7 @@ export const StudioHeader = memo(function StudioHeader({
         </button>
         <button
           type="button"
-          onClick={() => {
-            const s = useStudioStore.getState();
-            if (s.source.mediaType === "procedural" && !s.isWebcamActive) {
-              toast.info("Split view is not applicable for procedural mode");
-              return;
-            }
-            s.setViewingOriginal(false);
-            s.setSplitView((prev) => !prev);
-          }}
+          onClick={toggleSplit}
           disabled={compareDisabled}
           className={cn(
             "btn-press flex items-center gap-1 px-2 py-1 font-mono text-xs transition-all sm:gap-1.5 sm:px-2.5",
@@ -143,7 +140,7 @@ export const StudioHeader = memo(function StudioHeader({
           title="Split Comparison (S)"
         >
           <SquareSplitHorizontalIcon className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">SPLIT</span>
+          <span className="hidden lg:inline">SPLIT</span>
         </button>
         <button
           type="button"
@@ -163,11 +160,11 @@ export const StudioHeader = memo(function StudioHeader({
           ) : (
             <EyeIcon className="h-3.5 w-3.5" />
           )}
-          <span className="hidden sm:inline">SOURCE</span>
+          <span className="hidden lg:inline">SOURCE</span>
         </button>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5">
         <div
           className="bg-surface-sunken/80 border-line hidden items-center border p-0.5 xl:flex"
           style={{ gap: "1px" }}
@@ -230,7 +227,7 @@ export const StudioHeader = memo(function StudioHeader({
           title="Copy a link to this style"
         >
           <ShareNetworkIcon className="h-3.5 w-3.5" />
-          <span className="font-bold">SHARE</span>
+          <span className="hidden font-bold 2xl:inline">SHARE</span>
         </button>
 
         <button
@@ -240,7 +237,7 @@ export const StudioHeader = memo(function StudioHeader({
           title="Randomize style (X)"
         >
           <DiceFiveIcon className="text-fg h-3.5 w-3.5" />
-          <span className="hidden font-bold sm:inline">RANDOM</span>
+          <span className="hidden font-bold lg:inline">RANDOM</span>
         </button>
 
         <button

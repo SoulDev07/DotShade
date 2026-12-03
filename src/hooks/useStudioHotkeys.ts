@@ -1,5 +1,5 @@
 import { useHotkeys } from "react-hotkeys-hook";
-import { randomizeStudio, resetStudio, toggleOriginal } from "@/state/media-actions";
+import { randomizeStudio, resetStudio, toggleOriginal, toggleSplit } from "@/state/media-actions";
 import { useStudioStore } from "@/state/studio-store";
 
 interface StudioHotkeyOptions {
@@ -33,7 +33,7 @@ export function useStudioHotkeys({
 
   useHotkeys("s", (e) => {
     e.preventDefault();
-    useStudioStore.getState().setSplitView((prev) => !prev);
+    toggleSplit();
   });
 
   useHotkeys("r", resetStudio);

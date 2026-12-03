@@ -304,7 +304,7 @@ export const PALETTE_MAP = new Map<string, ColorPalette>(
   RETRO_PALETTES.map((palette) => [palette.id, palette]),
 );
 
-/** Converts hex colors to a flat Float32Array for WebGL/WebGPU vec4 palette uniforms */
+/** Converts hex colors to a flat Float32Array for WebGL vec4 palette uniforms */
 export function paletteToVec4Array(
   colors: string[],
   maxColors = 16,

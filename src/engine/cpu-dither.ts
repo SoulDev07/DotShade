@@ -1,6 +1,6 @@
 import { parseHexInto, type Rgb } from "@/lib/color";
 import { DEFAULT_COLORS } from "./defaults";
-import type { ColorMode, CpuAlgorithm } from "./types";
+import type { ColorMode, CpuAlgorithm, StyleSettings } from "./types";
 
 export type { CpuAlgorithm } from "./types";
 
@@ -15,10 +15,29 @@ export interface CpuDitherOptions {
   threshold: number;
   brightness: number;
   contrast: number;
+  saturation: number;
   gamma: number;
   inverted: boolean;
 }
 
+/** The slice of a style the diffusion engine reads. */
+export function toCpuOptions(style: StyleSettings): CpuDitherOptions {
+  return {
+    algorithm: style.cpuAlgorithm,
+    colorMode: style.colorMode,
+    colorBack: style.colorBack,
+    colorFront: style.colorFront,
+    colorHighlight: style.colorHighlight,
+    palette: style.palette,
+    colorSteps: style.colorSteps,
+    threshold: style.threshold,
+    brightness: style.brightness,
+    contrast: style.contrast,
+    saturation: style.saturation,
+    gamma: style.gamma,
+    inverted: style.inverted,
+  };
+}
 interface DiffusionMatrix {
   divisor: number;
   offsets: [dx: number, dy: number, weight: number][];
@@ -300,37 +319,51 @@ export function processCpuDitheringData(
 
   const offsets = FLAT_DIFFUSION[options.algorithm] ?? FLAT_DIFFUSION["floyd-steinberg"];
 
-  const gradeLut = new Float32Array(256);
+  // Same order as the GPU shader: brightness, contrast, saturation, gamma, then invert.
   const brightnessOffset = options.brightness ? options.brightness * 255 : 0;
   const contrast = options.contrast ?? 1;
-  const hasContrast = contrast !== 1;
+  const saturation = options.saturation ?? 1;
+  const hasSaturation = saturation !== 1;
   const gamma = options.gamma ?? 1;
   const hasGamma = gamma !== 1 && gamma > 0;
   const invGamma = hasGamma ? 1 / gamma : 1;
+  const inverted = options.inverted;
 
+  const toneLut = new Float32Array(256);
   for (let val = 0; val < 256; val++) {
-    let v = val;
-    if (brightnessOffset) v += brightnessOffset;
-    if (hasContrast) v = (v - 128) * contrast + 128;
-    if (hasGamma) v = 255 * Math.max(0, v / 255) ** invGamma;
-    gradeLut[val] = Math.max(0, Math.min(255, v));
+    toneLut[val] = (val + brightnessOffset - 127.5) * contrast + 127.5;
   }
+  const applyGamma = (v: number) => (hasGamma ? 255 * Math.max(0, v / 255) ** invGamma : v);
 
   const fb = getErrorBuffer(pixelCount);
   for (let i = 0; i < pixelCount; i++) {
     const dataIdx = i * 4;
     const errIdx = i * 3;
-    fb[errIdx] = gradeLut[data[dataIdx]];
-    fb[errIdx + 1] = gradeLut[data[dataIdx + 1]];
-    fb[errIdx + 2] = gradeLut[data[dataIdx + 2]];
+    let r = toneLut[data[dataIdx]];
+    let g = toneLut[data[dataIdx + 1]];
+    let b = toneLut[data[dataIdx + 2]];
+    if (hasSaturation) {
+      const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      r = l + (r - l) * saturation;
+      g = l + (g - l) * saturation;
+      b = l + (b - l) * saturation;
+    }
+    r = clamp(applyGamma(r), 0, 255);
+    g = clamp(applyGamma(g), 0, 255);
+    b = clamp(applyGamma(b), 0, 255);
+    if (inverted) {
+      r = 255 - r;
+      g = 255 - g;
+      b = 255 - b;
+    }
+    fb[errIdx] = r;
+    fb[errIdx + 1] = g;
+    fb[errIdx + 2] = b;
   }
-
   const bgRgb = parseColor(options.colorBack, DEFAULT_COLORS.back);
   const fgRgb = parseColor(options.colorFront, DEFAULT_COLORS.front);
   const hlRgb = parseColor(options.colorHighlight, DEFAULT_COLORS.highlight);
   const threshold = options.threshold ?? 0.5;
-  const inverted = options.inverted;
-
   const mode =
     options.colorMode === "paper"
       ? 0
@@ -416,7 +449,6 @@ export function processCpuDitheringData(
         const bc = b < 0 ? 0 : Math.min(b, 255);
         let lum = (299 * rc + 587 * gc + 114 * bc) / 1000 / 255;
         lum = Math.round(lum * 100) / 100;
-        if (inverted) lum = 1 - lum;
 
         if (mode === 0) {
           if (lum >= threshold) {

@@ -25,6 +25,14 @@ export interface DecodedImage {
   height: number;
 }
 
+/** Everything esetAll replaces, so a reset can be undone. */
+export interface StudioSnapshot {
+  style: StyleSettings;
+  frame: FrameSettings;
+  source: SourceState;
+  activePresetId: string | null;
+}
+
 interface StudioState {
   style: StyleSettings;
   frame: FrameSettings;
@@ -45,8 +53,10 @@ interface StudioState {
   applyStyle: (style: StyleSettings) => void;
   applyPalette: (id: string) => void;
   randomize: () => { pattern: string; paletteName: string };
+  /** Back to defaults. Does not revoke the old blob URL, so a reset can be undone. */
   resetAll: () => void;
   resetAdjustments: () => void;
+  restoreSnapshot: (snapshot: StudioSnapshot) => void;
 
   setSplitView: (value: boolean | ((prev: boolean) => boolean)) => void;
   setViewingOriginal: (value: boolean | ((prev: boolean) => boolean)) => void;
@@ -57,9 +67,9 @@ interface StudioState {
 }
 
 /** Blob URLs are revoked shortly after replacement so in-flight loads can finish. */
-function scheduleRevoke(url: string | undefined) {
+export function scheduleRevoke(url: string | undefined, delayMs = 1500) {
   if (!url?.startsWith("blob:") || typeof window === "undefined") return;
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  window.setTimeout(() => URL.revokeObjectURL(url), delayMs);
 }
 
 const resolve = <T>(value: T | ((prev: T) => T), prev: T): T =>
@@ -96,11 +106,21 @@ export const useStudioStore = create<StudioState>()(
       if (!preset) return;
       set((s) => {
         // A preset defines the whole look but leaves the user's tone adjustments alone.
-        const { brightness, contrast, saturation, gamma, proceduralShape, animationSpeed } =
-          s.style;
+        const {
+          engine,
+          cpuAlgorithm,
+          brightness,
+          contrast,
+          saturation,
+          gamma,
+          proceduralShape,
+          animationSpeed,
+        } = s.style;
         return {
           style: {
             ...DEFAULT_STYLE,
+            engine,
+            cpuAlgorithm,
             ...resolvePresetStyle(preset),
             brightness,
             contrast,
@@ -166,7 +186,6 @@ export const useStudioStore = create<StudioState>()(
     },
 
     resetAll: () => {
-      scheduleRevoke(get().source.mediaUrl);
       set({
         style: DEFAULT_STYLE,
         frame: DEFAULT_FRAME,
@@ -194,6 +213,8 @@ export const useStudioStore = create<StudioState>()(
         },
         activePresetId: null,
       })),
+
+    restoreSnapshot: (snapshot) => set({ ...snapshot, isViewingOriginal: false }),
 
     setSplitView: (value) => set((s) => ({ isSplitView: resolve(value, s.isSplitView) })),
     setViewingOriginal: (value) =>

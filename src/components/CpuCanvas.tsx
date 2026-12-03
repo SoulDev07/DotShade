@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 import {
@@ -8,34 +8,29 @@ import {
   clearCaptureSource,
   setCaptureSource,
 } from "@/engine/capture-registry";
-import { renderCpu } from "@/engine/cpu-dither-client";
+import { toCpuOptions } from "@/engine/cpu-dither";
+import { type CpuRenderRequest, renderCpu } from "@/engine/cpu-dither-client";
+import { getPixelRatio } from "@/lib/dpr";
 import { useStudioStore } from "@/state/studio-store";
+
+/** Live preview cap; exports render at their own size. */
+const MAX_PREVIEW_DIM = 2400;
 
 let videoNoticeShown = false;
 
 /**
- * CPU error-diffusion canvas. Source pixels already live in the worker; each settings change
- * only sends options, and superseded requests are dropped by the client.
+ * Diffusion (CPU) canvas. The worker keeps the full-resolution source and renders the framed,
+ * dithered result at the canvas size, so Pixel Size, saturation and framing behave exactly like
+ * they do on the GPU path. Superseded requests are dropped by the client.
  */
 export function CpuCanvas() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
 
-  const options = useStudioStore(
-    useShallow((s) => ({
-      algorithm: s.style.cpuAlgorithm,
-      colorMode: s.style.colorMode,
-      colorBack: s.style.colorBack,
-      colorFront: s.style.colorFront,
-      colorHighlight: s.style.colorHighlight,
-      palette: s.style.palette,
-      colorSteps: s.style.colorSteps,
-      threshold: s.style.threshold,
-      brightness: s.style.brightness,
-      contrast: s.style.contrast,
-      gamma: s.style.gamma,
-      inverted: s.style.inverted,
-    })),
-  );
+  const options = useStudioStore(useShallow((s) => toCpuOptions(s.style)));
+  const pxSize = useStudioStore((s) => s.style.pxSize);
+  const frame = useStudioStore(useShallow((s) => s.frame));
   const decoded = useStudioStore((s) => s.decodedImage);
   const mediaType = useStudioStore((s) => s.source.mediaType);
   const isWebcamActive = useStudioStore((s) => s.isWebcamActive);
@@ -47,7 +42,8 @@ export function CpuCanvas() {
     const capture: CaptureSource = {
       canvas,
       drawTo: (ctx, w, h) => ctx.drawImage(canvas, 0, 0, w, h),
-      toBlob: (type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality)),
+      getSource: () => null,
+      getTime: () => 0,
     };
     setCaptureSource(capture);
     return () => clearCaptureSource(capture);
@@ -56,34 +52,82 @@ export function CpuCanvas() {
   useEffect(() => {
     if (!isStill && !videoNoticeShown) {
       videoNoticeShown = true;
-      toast.info("CPU engine dithers still images only", {
-        description: "Switch to the WebGPU or WebGL engine for video/webcam.",
+      toast.info("Diffusion dithers still images only", {
+        description: "Switch to the Ordered (GPU) method for video, webcam and patterns.",
       });
     }
   }, [isStill]);
 
+  // Track the container in device pixels, coalescing resize bursts into one update per frame.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const dpr = getPixelRatio();
+      const k = Math.min(
+        1,
+        MAX_PREVIEW_DIM / Math.max(container.clientWidth * dpr, container.clientHeight * dpr, 1),
+      );
+      const width = Math.floor(container.clientWidth * dpr * k);
+      const height = Math.floor(container.clientHeight * dpr * k);
+      if (width <= 0 || height <= 0) return;
+      setSize((prev) =>
+        prev?.width === width && prev.height === height ? prev : { width, height },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    });
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const request = useMemo<CpuRenderRequest | null>(
+    () => (size ? { ...size, pxSize, frame, options } : null),
+    [size, pxSize, frame, options],
+  );
+
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !isStill || !decoded) return;
+    if (!canvas || !isStill || !decoded || !request) return;
     let stale = false;
 
-    renderCpu(options)
-      .then((result) => {
-        if (stale || !result) return;
+    renderCpu(request)
+      .then((bitmap) => {
+        if (!bitmap) return;
         const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        if (canvas.width !== result.width || canvas.height !== result.height) {
-          canvas.width = result.width;
-          canvas.height = result.height;
+        if (stale || !ctx) {
+          bitmap.close();
+          return;
         }
-        ctx.putImageData(new ImageData(result.data, result.width, result.height), 0, 0);
+        if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bitmap, 0, 0);
+        bitmap.close();
       })
       .catch((err) => console.warn("CPU dither failed:", err));
 
     return () => {
       stale = true;
     };
-  }, [options, decoded, isStill]);
+  }, [request, decoded, isStill]);
 
-  return <canvas ref={canvasRef} className="pixel-art h-full w-full object-contain" />;
+  return (
+    <div ref={containerRef} className="relative h-full w-full overflow-hidden select-none">
+      <canvas
+        ref={canvasRef}
+        aria-label="DotShade Diffusion Canvas"
+        className="pixel-art pointer-events-none absolute inset-0 h-full w-full"
+      />
+    </div>
+  );
 }

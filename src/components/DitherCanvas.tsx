@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { shallow } from "zustand/shallow";
 import {
@@ -20,37 +20,26 @@ interface DitherCanvasProps {
 }
 
 /**
- * GPU canvas. It never receives settings as props: it reads them from the store and pushes
- * changes straight into the mount, so dragging a slider doesn't re-render React at all.
+ * GPU canvas (WebGL2). It never receives settings as props: it reads them from the store and
+ * pushes changes straight into the mount, so dragging a slider doesn't re-render React at all.
  */
 export const DitherCanvas = memo(function DitherCanvas({ videoRef, className }: DitherCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-
-  const engine = useStudioStore((s) => s.style.engine);
-  const [webgpuFailed, setWebgpuFailed] = useState(false);
-  const activeEngine = engine === "vgpu" && !webgpuFailed ? "vgpu" : "webgl";
-
-  // A new engine choice gets a fresh WebGPU attempt.
-  useEffect(() => {
-    if (engine === "vgpu") setWebgpuFailed(false);
-  }, [engine]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    // Each run owns a fresh canvas: a GPU surface can only be attached to a canvas once, and
-    // an async init may still be in flight when React re-runs this effect.
     const canvas = document.createElement("canvas");
     canvas.className = "pixel-art pointer-events-none absolute inset-0 h-full w-full";
     canvas.setAttribute("aria-label", "DotShade Dither Canvas");
     container.appendChild(canvas);
 
-    let cancelled = false;
     let mount: DitherMount | null = null;
     let capture: CaptureSource | null = null;
     let unsubscribe: (() => void)[] = [];
     let resizeRaf = 0;
+    let cancelled = false;
 
     const applySize = (width: number, height: number) => {
       const dpr = getPixelRatio();
@@ -78,67 +67,41 @@ export const DitherCanvas = memo(function DitherCanvas({ videoRef, className }: 
       }
     };
 
-    const attach = (m: DitherMount) => {
-      mount = m;
-      capture = {
-        canvas,
-        drawTo: (ctx, w, h) => m.captureTo(ctx, w, h),
-        toBlob: (type, quality) => m.snapshotBlob(type, quality),
-      };
-      setCaptureSource(capture);
-
-      m.updateOptions(selectRenderSettings(useStudioStore.getState()));
-      syncSource();
-
-      unsubscribe = [
-        useStudioStore.subscribe(selectRenderSettings, (settings) => m.updateOptions(settings), {
-          equalityFn: shallow,
-        }),
-        useStudioStore.subscribe(
-          (s) => [s.source.mediaType, s.isWebcamActive, s.decodedImage] as const,
-          syncSource,
-          { equalityFn: shallow },
-        ),
-      ];
-    };
-
-    const initMount = async () => {
-      if (activeEngine === "vgpu" && "gpu" in navigator) {
-        try {
-          const { DitherVgpuMount } = await import("@/engine/vgpu-mount");
-          const vgpu = new DitherVgpuMount(canvas, selectRenderSettings(useStudioStore.getState()));
-          const ok = await vgpu.init();
-          if (cancelled) {
-            vgpu.dispose();
-            return;
-          }
-          if (ok) {
-            attach(vgpu);
-            return;
-          }
-          vgpu.dispose();
-        } catch (err) {
-          console.warn("vgpu (WebGPU) initialization failed, falling back to WebGL2:", err);
-        }
-        if (!cancelled) {
-          toast.warning("WebGPU unavailable on this device", {
-            description: "Switched to WebGL2 engine automatically.",
-          });
-          setWebgpuFailed(true);
-        }
-        return;
-      }
-
+    const init = async () => {
       try {
         const { DitherWebGLMount } = await import("@/engine/webgl-mount");
         if (cancelled) return;
-        attach(new DitherWebGLMount(canvas, selectRenderSettings(useStudioStore.getState())));
+        const m = new DitherWebGLMount(canvas, selectRenderSettings(useStudioStore.getState()));
+        mount = m;
+        capture = {
+          canvas,
+          drawTo: (ctx, w, h) => m.captureTo(ctx, w, h),
+          getSource: () => m.getSource(),
+          getTime: () => m.getTime(),
+        };
+        setCaptureSource(capture);
+
+        syncSource();
+
+        unsubscribe = [
+          useStudioStore.subscribe(selectRenderSettings, (settings) => m.updateOptions(settings), {
+            equalityFn: shallow,
+          }),
+          useStudioStore.subscribe(
+            (s) => [s.source.mediaType, s.isWebcamActive, s.decodedImage] as const,
+            syncSource,
+            { equalityFn: shallow },
+          ),
+        ];
       } catch (err) {
-        console.error("Failed to initialize WebGL Mount:", err);
+        console.error("Failed to initialize the WebGL renderer:", err);
+        toast.error("WebGL2 is unavailable on this device", {
+          description: "Switch to the Diffusion (CPU) method to keep working with still images.",
+        });
       }
     };
 
-    initMount();
+    init();
 
     // Coalesce resize bursts into one resize + one redraw per frame.
     let pendingSize: { width: number; height: number } | null = null;
@@ -167,7 +130,7 @@ export const DitherCanvas = memo(function DitherCanvas({ videoRef, className }: 
       mount?.dispose();
       canvas.remove();
     };
-  }, [activeEngine, videoRef]);
+  }, [videoRef]);
 
   return (
     <div

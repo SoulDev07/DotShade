@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { loadImageFile, loadVideoFile, toggleWebcam } from "@/state/media-actions";
 import { useStudioStore } from "@/state/studio-store";
 import { SelectableCard } from "../ui/SelectableCard";
+import { ProceduralControls } from "./ProceduralControls";
 
 export const MediaSection = memo(function MediaSection() {
   const source = useStudioStore(
@@ -61,7 +62,7 @@ export const MediaSection = memo(function MediaSection() {
 
         <button
           type="button"
-          onClick={() => setSource({ mediaType: "procedural" })}
+          onClick={() => setSource({ mediaType: "procedural", animated: true })}
           className={cn(
             "btn-press flex items-center justify-center gap-2 border px-3 py-2.5 font-mono text-xs font-bold transition-colors",
             source.mediaType === "procedural" && !isWebcamActive
@@ -73,6 +74,8 @@ export const MediaSection = memo(function MediaSection() {
           <span>PROCEDURAL</span>
         </button>
       </div>
+
+      {source.mediaType === "procedural" && !isWebcamActive && <ProceduralControls />}
 
       <div className="border-line/60 space-y-2 border-t pt-2.5">
         <span className="text-fg-muted block font-mono text-xs font-bold tracking-wider uppercase">

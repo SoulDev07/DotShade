@@ -56,7 +56,7 @@
   <path d="M 834 168 L 842 168 M 838 164 L 838 172" stroke="#404046" stroke-width="1" />
 
   <!-- Status / Mode Tags -->
-  <text x="32" y="34" class="ascii muted" font-size="10">SYS: VGPU / WEBGL2 / CPU</text>
+  <text x="32" y="34" class="ascii muted" font-size="10">SYS: WEBGL2 / CPU</text>
   <text x="818" y="34" class="ascii muted" font-size="10" text-anchor="end">RES: 1-BIT // 120FPS</text>
 
   <!-- ASCII Art Typography -->

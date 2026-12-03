@@ -20,12 +20,11 @@ export const metadata: Metadata = {
     template: "%s | DotShade",
   },
   description:
-    "In-browser hardware-accelerated dithering for images, video, webcams, and procedural patterns. Powered by WebGPU via vgpu, WebGL2, and CPU error diffusion.",
+    "In-browser hardware-accelerated dithering for images, video, webcams, and procedural patterns. Ordered dithering on WebGL2 and error diffusion on the CPU.",
   applicationName: "DotShade",
   keywords: [
     "dithering",
-    "webgpu",
-    "vgpu",
+
     "webgl",
     "webgl2",
     "bayer matrix",
@@ -55,9 +54,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteUrl,
     siteName: "DotShade",
-    title: "DotShade | WebGPU & WebGL Dithering",
+    title: "DotShade | WebGL & Error-Diffusion Dithering",
     description:
-      "In-browser hardware-accelerated dithering for images, video, webcams, and procedural patterns. Powered by WebGPU via vgpu, WebGL2, and CPU error diffusion.",
+      "In-browser hardware-accelerated dithering for images, video, webcams, and procedural patterns. Ordered dithering on WebGL2 and error diffusion on the CPU.",
     images: [
       {
         url: "/banner.svg",
@@ -101,21 +100,21 @@ const jsonLd = {
     "In-browser hardware-accelerated dithering tool for images, video, webcams, and procedural patterns.",
   applicationCategory: "MultimediaApplication",
   operatingSystem: "All",
-  browserRequirements: "Requires WebGPU, WebGL2, or HTML5 Canvas support",
+  browserRequirements: "Requires WebGL2 and HTML5 Canvas support",
   offers: {
     "@type": "Offer",
     price: "0",
     priceCurrency: "USD",
   },
   featureList: [
-    "WebGPU WGSL acceleration via vgpu",
-    "WebGL2 fragment shader fallback",
-    "Multi-pass CPU error diffusion (Floyd-Steinberg, Atkinson, Sierra, Burkes, Stucki, Jarvis)",
+    "Hardware-accelerated WebGL2 fragment shaders",
+    "Resolution-independent dither grid: shared styles and exports look identical everywhere",
+    "Error diffusion (Floyd-Steinberg, Atkinson, Sierra, Burkes, Stucki, Jarvis)",
     "Bayer ordered matrices (2x2, 4x4, 8x8, 16x16)",
     "Rotatable halftone dot screen and diagonal crosshatch",
     "Authentic vintage hardware palettes (Macintosh 1-bit, Game Boy, Commodore 64, CGA, PICO-8)",
     "Live webcam and video dithering",
-    "Lossless PNG, WebP, WebM, and animated GIF export",
+    "Full-resolution PNG, WebP and JPEG export, frame-accurate MP4/WebM with audio, and animated GIF",
   ],
 };
 

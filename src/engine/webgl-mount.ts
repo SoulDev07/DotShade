@@ -1,5 +1,4 @@
 import { hexToNormalizedRgba } from "@/lib/color";
-import { getPixelRatio } from "@/lib/dpr";
 import { DEFAULT_COLORS } from "./defaults";
 import { FrameScheduler } from "./frame-scheduler";
 import {
@@ -7,6 +6,7 @@ import {
   DITHER_TYPE_IDS,
   type DitherMount,
   FIT_MODE_IDS,
+  getCellSize,
   getSourceSize,
   type MountSource,
   PROCEDURAL_SHAPE_IDS,
@@ -18,7 +18,7 @@ import type { RenderSettings } from "./types";
 
 const UNIFORM_NAMES = [
   "u_resolution",
-  "u_pixelRatio",
+  "u_cellSize",
   "u_time",
   "u_imageAspectRatio",
   "u_hasImage",
@@ -49,6 +49,14 @@ const UNIFORM_NAMES = [
 
 type Uniforms = Record<(typeof UNIFORM_NAMES)[number], WebGLUniformLocation | null>;
 
+export interface WebGLMountOptions {
+  /**
+   * A headless mount has no render loop: it only draws when `render()` / `renderFrame()` is
+   * called. Used for offscreen exports, which must be deterministic and independent of rAF.
+   */
+  headless?: boolean;
+}
+
 export class DitherWebGLMount implements DitherMount {
   public canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
@@ -56,11 +64,14 @@ export class DitherWebGLMount implements DitherMount {
   private uniforms: Uniforms | null = null;
   private vao: WebGLVertexArrayObject | null = null;
   private texture: WebGLTexture | null = null;
+  private posBuffer: WebGLBuffer | null = null;
   private currentTime = 0;
   private scheduler: FrameScheduler;
   private videoDirty = false;
   private options: RenderSettings;
   private isDisposed = false;
+  private contextLost = false;
+  private readonly headless: boolean;
 
   private imageSource: MountSource | null = null;
   private imageAspectRatio = 1;
@@ -78,11 +89,15 @@ export class DitherWebGLMount implements DitherMount {
   private cachedPaletteKey = "";
   private texWidth = 0;
   private texHeight = 0;
-  private posBuffer: WebGLBuffer | null = null;
 
-  constructor(canvas: HTMLCanvasElement, options: RenderSettings) {
+  constructor(
+    canvas: HTMLCanvasElement,
+    options: RenderSettings,
+    { headless = false }: WebGLMountOptions = {},
+  ) {
     this.canvas = canvas;
     this.options = { ...options };
+    this.headless = headless;
 
     const gl = this.canvas.getContext("webgl2", {
       alpha: true,
@@ -96,13 +111,15 @@ export class DitherWebGLMount implements DitherMount {
     }
     this.gl = gl;
 
+    this.canvas.addEventListener("webglcontextlost", this.onContextLost);
+    this.canvas.addEventListener("webglcontextrestored", this.onContextRestored);
+
     this.initGL();
     this.updateCachedUniforms();
 
     this.scheduler = new FrameScheduler(
       (dt) => {
-        if (this.scheduler && this.isContinuous())
-          this.currentTime += dt * this.options.animationSpeed;
+        if (this.isContinuous()) this.currentTime += dt * this.options.animationSpeed;
         this.render();
       },
       () => {
@@ -113,17 +130,41 @@ export class DitherWebGLMount implements DitherMount {
     this.invalidate();
   }
 
+  /** The browser may drop the GL context (backgrounded mobile tabs, GPU resets). */
+  private onContextLost = (event: Event) => {
+    event.preventDefault();
+    this.contextLost = true;
+  };
+
+  private onContextRestored = () => {
+    if (this.isDisposed) return;
+    try {
+      this.initGL();
+    } catch (err) {
+      console.error("Could not restore the WebGL context:", err);
+      return;
+    }
+    this.contextLost = false;
+    this.texWidth = 0;
+    this.texHeight = 0;
+    if (this.imageSource) this.updateTexture();
+    this.invalidate();
+  };
+
   /** Procedural animation runs every frame; still images and video redraw on demand. */
   private isContinuous(): boolean {
+    if (this.headless) return false;
     if (this.imageSource instanceof HTMLVideoElement) return this.scheduler.isPollingVideo;
     return this.options.animated && !this.hasImage;
   }
 
   private syncLoopPolicy() {
+    if (this.headless) return;
     this.scheduler.setContinuous(this.isContinuous());
   }
 
   public invalidate() {
+    if (this.headless) return;
     this.scheduler.invalidate();
   }
 
@@ -207,10 +248,19 @@ export class DitherWebGLMount implements DitherMount {
     this.texture = texture;
   }
 
+  public getTime(): number {
+    return this.currentTime;
+  }
+
+  public getSource(): MountSource | null {
+    return this.imageSource;
+  }
+
   public setImage(source: MountSource | null) {
     if (this.isDisposed) return;
     this.imageSource = source;
-    this.scheduler.watchVideo(source instanceof HTMLVideoElement ? source : null);
+    if (!this.headless)
+      this.scheduler.watchVideo(source instanceof HTMLVideoElement ? source : null);
     if (source) {
       this.hasImage = true;
       const { width, height } = getSourceSize(source);
@@ -227,27 +277,15 @@ export class DitherWebGLMount implements DitherMount {
 
   private updateCachedUniforms() {
     if (this.options.colorBack !== this.cachedColorBack) {
-      const [r, g, b, a] = hexToNormalizedRgba(this.options.colorBack);
-      this.cachedBackRgba[0] = r;
-      this.cachedBackRgba[1] = g;
-      this.cachedBackRgba[2] = b;
-      this.cachedBackRgba[3] = a;
+      this.cachedBackRgba.set(hexToNormalizedRgba(this.options.colorBack));
       this.cachedColorBack = this.options.colorBack;
     }
     if (this.options.colorFront !== this.cachedColorFront) {
-      const [r, g, b, a] = hexToNormalizedRgba(this.options.colorFront);
-      this.cachedFrontRgba[0] = r;
-      this.cachedFrontRgba[1] = g;
-      this.cachedFrontRgba[2] = b;
-      this.cachedFrontRgba[3] = a;
+      this.cachedFrontRgba.set(hexToNormalizedRgba(this.options.colorFront));
       this.cachedColorFront = this.options.colorFront;
     }
     if (this.options.colorHighlight !== this.cachedColorHighlight) {
-      const [r, g, b, a] = hexToNormalizedRgba(this.options.colorHighlight);
-      this.cachedHlRgba[0] = r;
-      this.cachedHlRgba[1] = g;
-      this.cachedHlRgba[2] = b;
-      this.cachedHlRgba[3] = a;
+      this.cachedHlRgba.set(hexToNormalizedRgba(this.options.colorHighlight));
       this.cachedColorHighlight = this.options.colorHighlight;
     }
     const paletteColors =
@@ -263,11 +301,15 @@ export class DitherWebGLMount implements DitherMount {
   }
 
   public updateTexture() {
-    if (this.isDisposed || !this.imageSource || !this.gl || !this.texture) return;
+    if (this.isDisposed || this.contextLost || !this.imageSource || !this.texture) return;
+    // A video that hasn't decoded a frame yet can't be uploaded; the next frame retries.
+    if (this.imageSource instanceof HTMLVideoElement && this.imageSource.readyState < 2) return;
     const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
 
     const { width: srcW, height: srcH } = getSourceSize(this.imageSource);
+    // Video dimensions only become known after metadata loads, so track them on every upload.
+    if (srcW > 0 && srcH > 0) this.imageAspectRatio = srcW / srcH;
 
     if (srcW > 0 && srcH > 0 && this.texWidth === srcW && this.texHeight === srcH) {
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.imageSource);
@@ -286,9 +328,23 @@ export class DitherWebGLMount implements DitherMount {
     this.invalidate();
   }
 
+  public renderFrame(source: MountSource | null, time: number) {
+    if (this.isDisposed) return;
+    if (source !== this.imageSource) {
+      this.setImage(source);
+    } else if (source) {
+      // Same object, new pixels (a reused scratch canvas or a playing video).
+      const { width, height } = getSourceSize(source);
+      this.imageAspectRatio = width / Math.max(1, height);
+      this.updateTexture();
+    }
+    this.currentTime = time;
+    this.render();
+  }
+
   /** Draws one frame synchronously. Uploads a new video frame first when one is pending. */
   public render() {
-    if (this.isDisposed || !this.gl || !this.program || !this.uniforms) return;
+    if (this.isDisposed || this.contextLost || !this.program || !this.uniforms) return;
     const gl = this.gl;
     const u = this.uniforms;
 
@@ -300,7 +356,7 @@ export class DitherWebGLMount implements DitherMount {
     gl.useProgram(this.program);
     gl.bindVertexArray(this.vao);
 
-    if (this.imageSource instanceof HTMLVideoElement) {
+    if (!this.headless && this.imageSource instanceof HTMLVideoElement) {
       const polling = this.scheduler.isPollingVideo && !this.imageSource.paused;
       if (this.videoDirty || polling) {
         this.videoDirty = false;
@@ -310,17 +366,17 @@ export class DitherWebGLMount implements DitherMount {
 
     const o = this.options;
     gl.uniform2f(u.u_resolution, width, height);
-    gl.uniform1f(u.u_pixelRatio, getPixelRatio());
+    gl.uniform1f(u.u_cellSize, getCellSize(width, height, o.pxSize));
     gl.uniform1f(u.u_time, this.currentTime);
     gl.uniform1f(u.u_imageAspectRatio, this.imageAspectRatio);
     gl.uniform1i(u.u_hasImage, this.hasImage ? 1 : 0);
 
-    gl.uniform1i(u.u_ditherType, DITHER_TYPE_IDS[o.ditherType] || 4);
+    gl.uniform1i(u.u_ditherType, DITHER_TYPE_IDS[o.ditherType]);
     gl.uniform1f(u.u_pxSize, o.pxSize);
     gl.uniform1f(u.u_threshold, o.threshold);
     gl.uniform1f(u.u_halftoneAngle, o.halftoneAngle);
     gl.uniform1f(u.u_halftoneScale, o.halftoneScale);
-    gl.uniform1i(u.u_colorMode, COLOR_MODE_IDS[o.colorMode] || 1);
+    gl.uniform1i(u.u_colorMode, COLOR_MODE_IDS[o.colorMode]);
 
     gl.uniform4fv(u.u_colorBack, this.cachedBackRgba);
     gl.uniform4fv(u.u_colorFront, this.cachedFrontRgba);
@@ -331,7 +387,7 @@ export class DitherWebGLMount implements DitherMount {
     gl.uniform1f(u.u_colorSteps, o.colorSteps);
     gl.uniform1i(u.u_inverted, o.inverted ? 1 : 0);
 
-    gl.uniform1i(u.u_fit, FIT_MODE_IDS[o.fit] || 2);
+    gl.uniform1i(u.u_fit, FIT_MODE_IDS[o.fit]);
     gl.uniform1f(u.u_scale, o.scale);
     gl.uniform1f(u.u_rotation, o.rotation);
     gl.uniform2f(u.u_offset, o.offsetX, o.offsetY);
@@ -340,7 +396,7 @@ export class DitherWebGLMount implements DitherMount {
     gl.uniform1f(u.u_contrast, o.contrast);
     gl.uniform1f(u.u_saturation, o.saturation);
     gl.uniform1f(u.u_gamma, o.gamma);
-    gl.uniform1i(u.u_proceduralShape, PROCEDURAL_SHAPE_IDS[o.proceduralShape] || 1);
+    gl.uniform1i(u.u_proceduralShape, PROCEDURAL_SHAPE_IDS[o.proceduralShape]);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
@@ -351,23 +407,27 @@ export class DitherWebGLMount implements DitherMount {
 
   public dispose() {
     this.isDisposed = true;
+    this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
+    this.canvas.removeEventListener("webglcontextrestored", this.onContextRestored);
     this.scheduler.dispose();
-    if (this.gl && this.program) {
+    if (this.program) {
       this.gl.deleteProgram(this.program);
       this.program = null;
     }
-    if (this.gl && this.texture) {
+    if (this.texture) {
       this.gl.deleteTexture(this.texture);
       this.texture = null;
     }
-    if (this.gl && this.vao) {
+    if (this.vao) {
       this.gl.deleteVertexArray(this.vao);
       this.vao = null;
     }
-    if (this.gl && this.posBuffer) {
+    if (this.posBuffer) {
       this.gl.deleteBuffer(this.posBuffer);
       this.posBuffer = null;
     }
+    // Offscreen export canvases are never attached to the page; free their GPU memory now.
+    if (this.headless) this.gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 
   /** Without preserveDrawingBuffer the buffer is only valid right after a draw, so draw and read in one task. */

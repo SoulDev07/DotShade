@@ -8,7 +8,7 @@ export const DEFAULT_COLORS = {
 } as const;
 
 export const DEFAULT_STYLE: StyleSettings = {
-  engine: "vgpu",
+  engine: "webgl",
   ditherType: "8x8",
   cpuAlgorithm: "floyd-steinberg",
   pxSize: 2,

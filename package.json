@@ -16,14 +16,12 @@
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
     "@tailwindcss/postcss": "^4.3.5",
-    "@vgpu/wgsl": "0.6.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "comlink": "^4.4.2",
     "gifenc": "^1.0.3",
     "mediabunny": "^1.66.5",
     "next": "16.4.6",
-    "postcss": "^8.5.34",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-dropzone": "^20.2.1",
@@ -31,7 +29,6 @@
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.1",
     "tailwindcss": "^4.3.5",
-    "vgpu": "0.6.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

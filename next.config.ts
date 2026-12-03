@@ -1,19 +1,6 @@
-import { wgslTurbopackRule } from "@vgpu/wgsl/next";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  turbopack: {
-    rules: {
-      "*.wgsl": wgslTurbopackRule(),
-    },
-  },
-  webpack: (config) => {
-    config.module.rules.push({
-      test: /\.wgsl$/,
-      use: ["@vgpu/wgsl/loader-webpack"],
-    });
-    return config;
-  },
   images: {
     remotePatterns: [
       {
@@ -25,9 +12,6 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["@phosphor-icons/react"],
   },
-
-  // Exclude native node WebGPU bindings from bundle
-  serverExternalPackages: ["@vgpu/adapter-node", "webgpu"],
   async headers() {
     return [
       {

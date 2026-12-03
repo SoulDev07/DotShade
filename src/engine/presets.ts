@@ -57,7 +57,6 @@ export const PRESETS: Preset[] = [
     category: "mono",
     paletteId: "macintosh-1bit",
     style: {
-      engine: "vgpu",
       ditherType: "8x8",
       colorMode: "paper",
       colorBack: "#000000",
@@ -101,7 +100,6 @@ export const PRESETS: Preset[] = [
     desc: "45° ink dot halftone press screen",
     category: "print",
     style: {
-      engine: "vgpu",
       ditherType: "halftone",
       halftoneAngle: 45,
       halftoneScale: 2.5,
@@ -117,7 +115,7 @@ export const PRESETS: Preset[] = [
     desc: "1996 authentic silver-gray LCD",
     category: "retro",
     paletteId: "gameboy-pocket",
-    style: { engine: "vgpu", ditherType: "8x8", colorMode: "palette", pxSize: 2.5, threshold: 0.5 },
+    style: { ditherType: "8x8", colorMode: "palette", pxSize: 2.5, threshold: 0.5 },
   },
   {
     id: "paper-mint",
@@ -125,7 +123,6 @@ export const PRESETS: Preset[] = [
     desc: "Navy & lime mint 8x8 ramp",
     category: "print",
     style: {
-      engine: "vgpu",
       ditherType: "8x8",
       colorMode: "paper",
       colorBack: "#000c38",
@@ -142,7 +139,7 @@ export const PRESETS: Preset[] = [
     desc: "1989 Nintendo 4-tone olive LCD",
     category: "retro",
     paletteId: "gameboy-dmg",
-    style: { engine: "vgpu", ditherType: "8x8", colorMode: "palette", pxSize: 2.5, threshold: 0.5 },
+    style: { ditherType: "8x8", colorMode: "palette", pxSize: 2.5, threshold: 0.5 },
   },
   {
     id: "cga-mode1",
@@ -150,7 +147,7 @@ export const PRESETS: Preset[] = [
     desc: "1981 IBM PC cyan & magenta",
     category: "retro",
     paletteId: "cga-mode1",
-    style: { engine: "vgpu", ditherType: "4x4", colorMode: "palette", pxSize: 2.5, threshold: 0.5 },
+    style: { ditherType: "4x4", colorMode: "palette", pxSize: 2.5, threshold: 0.5 },
   },
   {
     id: "matrix-phosphor",
@@ -158,7 +155,7 @@ export const PRESETS: Preset[] = [
     desc: "VT100 green CRT terminal glow",
     category: "terminal",
     paletteId: "crt-green",
-    style: { engine: "vgpu", ditherType: "8x8", colorMode: "palette", pxSize: 2, threshold: 0.52 },
+    style: { ditherType: "8x8", colorMode: "palette", pxSize: 2, threshold: 0.52 },
   },
   {
     id: "amber-terminal",
@@ -166,7 +163,7 @@ export const PRESETS: Preset[] = [
     desc: "Warm P3 amber CRT phosphor",
     category: "terminal",
     paletteId: "amber-terminal",
-    style: { engine: "vgpu", ditherType: "8x8", colorMode: "palette", pxSize: 2, threshold: 0.5 },
+    style: { ditherType: "8x8", colorMode: "palette", pxSize: 2, threshold: 0.5 },
   },
   {
     id: "pico-8",
@@ -174,7 +171,7 @@ export const PRESETS: Preset[] = [
     desc: "16-color fantasy console matrix",
     category: "retro",
     paletteId: "pico-8",
-    style: { engine: "vgpu", ditherType: "4x4", colorMode: "palette", pxSize: 2, threshold: 0.5 },
+    style: { ditherType: "4x4", colorMode: "palette", pxSize: 2, threshold: 0.5 },
   },
   {
     id: "cyber-neon",
@@ -182,7 +179,7 @@ export const PRESETS: Preset[] = [
     desc: "Magenta & cyan 4x4 matrix",
     category: "stylized",
     paletteId: "cyberpunk-neon",
-    style: { engine: "vgpu", ditherType: "4x4", colorMode: "palette", pxSize: 2, threshold: 0.48 },
+    style: { ditherType: "4x4", colorMode: "palette", pxSize: 2, threshold: 0.48 },
   },
   {
     id: "commodore-64",
@@ -190,7 +187,7 @@ export const PRESETS: Preset[] = [
     desc: "1982 C64 microcomputer 16-color",
     category: "retro",
     paletteId: "commodore-64",
-    style: { engine: "vgpu", ditherType: "8x8", colorMode: "palette", pxSize: 2.5, threshold: 0.5 },
+    style: { ditherType: "8x8", colorMode: "palette", pxSize: 2.5, threshold: 0.5 },
   },
   {
     id: "manga-screentone",
@@ -198,7 +195,6 @@ export const PRESETS: Preset[] = [
     desc: "60° dense Japanese screentone",
     category: "print",
     style: {
-      engine: "vgpu",
       ditherType: "halftone",
       halftoneAngle: 60,
       halftoneScale: 1.8,
@@ -214,7 +210,6 @@ export const PRESETS: Preset[] = [
     desc: "Cyanotype architectural print",
     category: "print",
     style: {
-      engine: "vgpu",
       ditherType: "crosshatch",
       colorMode: "duotone",
       colorBack: "#002b5c",
@@ -229,7 +224,6 @@ export const PRESETS: Preset[] = [
     desc: "Antique 19th-century albumen photo",
     category: "print",
     style: {
-      engine: "vgpu",
       ditherType: "8x8",
       colorMode: "duotone",
       colorBack: "#f3e5cb",
@@ -244,7 +238,6 @@ export const PRESETS: Preset[] = [
     desc: "90s console 15-bit color banding",
     category: "retro",
     style: {
-      engine: "vgpu",
       ditherType: "4x4",
       colorMode: "original",
       colorSteps: 4,

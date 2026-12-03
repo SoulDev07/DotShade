@@ -215,14 +215,15 @@ export const Stage = memo(function Stage({ stageRef }: StageProps) {
     if (!mediaDimensions || fit !== "contain") {
       return { width: "100%", height: "100%", maxWidth: "100%", maxHeight: "100%", transform };
     }
+    // The largest box of the media's aspect ratio that fits the stage. Container-query units
+    // (the stage is a size container) size it exactly; plain max-width/max-height would clamp
+    // one edge and break the ratio on narrow stages, leaving bars inside the canvas.
     const { width, height } = mediaDimensions;
-    const isLandscape = width >= height;
+    const ratio = width / Math.max(1, height);
     return {
       aspectRatio: `${width} / ${height}`,
-      width: isLandscape ? "100%" : "auto",
-      height: !isLandscape ? "100%" : "auto",
-      maxWidth: "100%",
-      maxHeight: "100%",
+      width: `min(100cqw, calc(100cqh * ${ratio}))`,
+      height: "auto",
       transform,
     };
   }, [mediaDimensions, fit, zoom]);
@@ -232,6 +233,7 @@ export const Stage = memo(function Stage({ stageRef }: StageProps) {
       ref={stageRef}
       {...getRootProps()}
       className="bg-surface relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2 outline-none sm:p-4 lg:p-6"
+      style={{ containerType: "size" }}
     >
       <input {...getInputProps()} />
       {isDragActive && (

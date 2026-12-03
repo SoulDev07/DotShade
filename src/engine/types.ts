@@ -1,4 +1,4 @@
-export const ENGINE_MODES = ["vgpu", "webgl", "cpu"] as const;
+export const ENGINE_MODES = ["webgl", "cpu"] as const;
 export type EngineMode = (typeof ENGINE_MODES)[number];
 
 export const DITHER_PATTERNS = [

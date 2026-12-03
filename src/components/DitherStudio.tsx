@@ -18,7 +18,8 @@ const loadExportModal = () => import("./ExportModal").then((m) => m.ExportModal)
 const ExportModal = dynamic(loadExportModal, { ssr: false });
 
 export function DitherStudio() {
-  preload(DEFAULT_SOURCE.mediaUrl, { as: "image", type: "image/webp" });
+  // The sample is read with fetch() (see decodeImageUrl), so preload it as a fetch resource.
+  preload(DEFAULT_SOURCE.mediaUrl, { as: "fetch", crossOrigin: "anonymous" });
 
   const stageRef = useRef<HTMLDivElement>(null);
   const [isExportOpen, setIsExportOpen] = useState(false);

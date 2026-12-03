@@ -15,7 +15,7 @@ in vec2 v_uv;
 out vec4 fragColor;
 
 uniform vec2 u_resolution;
-uniform float u_pixelRatio;
+uniform float u_cellSize; // dither cell edge in output pixels
 uniform sampler2D u_image;
 uniform float u_imageAspectRatio;
 uniform bool u_hasImage;
@@ -182,7 +182,8 @@ vec2 computeImageUV(vec2 uv) {
   } else { 
     imageBoxSize = u_resolution;
   }
-  imageBoxSize.y = imageBoxSize.x / u_imageAspectRatio;
+  // Fill stretches to the viewport; the other fits preserve the image's aspect ratio.
+  if (u_fit != 3) imageBoxSize.y = imageBoxSize.x / u_imageAspectRatio;
   vec2 imageBoxScale = u_resolution / imageBoxSize;
 
   vec2 centeredUV = uv - 0.5;
@@ -273,7 +274,7 @@ vec4 matchClosestPaletteColor(vec3 color, float lum) {
 }
 
 void main() {
-  float effectivePx = max(1.0, u_pxSize * u_pixelRatio);
+  float effectivePx = u_cellSize;
   vec2 pixelPos = floor(gl_FragCoord.xy / effectivePx);
   vec2 canvasUV = (pixelPos * effectivePx + 0.5 * effectivePx) / u_resolution;
 

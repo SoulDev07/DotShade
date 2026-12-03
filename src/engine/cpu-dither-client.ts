@@ -1,6 +1,8 @@
 import * as Comlink from "comlink";
-import type { CpuDitherOptions } from "./cpu-dither";
-import type { CpuDitherWorkerApi, CpuRenderResult } from "./workers/cpu-dither.worker";
+import type { SnapshotType } from "./mount-types";
+import type { CpuDitherWorkerApi, CpuRenderRequest } from "./workers/cpu-dither.worker";
+
+export type { CpuRenderRequest } from "./workers/cpu-dither.worker";
 
 let worker: Comlink.Remote<CpuDitherWorkerApi> | null = null;
 
@@ -26,6 +28,10 @@ export function setCpuSource(bitmap: ImageBitmap | null) {
   currentId++;
 }
 
+export function hasCpuSource(): boolean {
+  return currentBitmap !== null;
+}
+
 async function ensureSourceSent(): Promise<number | null> {
   if (!currentBitmap) return null;
   const id = currentId;
@@ -48,39 +54,51 @@ async function ensureSourceSent(): Promise<number | null> {
 }
 
 interface PendingRender {
-  options: CpuDitherOptions;
-  resolve: (value: CpuRenderResult | null) => void;
+  request: CpuRenderRequest;
+  resolve: (value: ImageBitmap | null) => void;
 }
 
 let inFlight = false;
 let pending: PendingRender | null = null;
 
-async function runRender(options: CpuDitherOptions): Promise<CpuRenderResult | null> {
+async function runRender(request: CpuRenderRequest): Promise<ImageBitmap | null> {
   inFlight = true;
   try {
     const id = await ensureSourceSent();
     if (id === null) return null;
-    return await getWorker().process(id, options);
+    return await getWorker().render(id, request);
   } finally {
     inFlight = false;
     const next = pending;
     pending = null;
-    if (next) runRender(next.options).then(next.resolve, () => next.resolve(null));
+    if (next) runRender(next.request).then(next.resolve, () => next.resolve(null));
   }
 }
 
 /**
  * Latest-only scheduling: while a job is running only the newest request is kept.
- * Superseded calls resolve `null` and must be ignored by the caller.
+ * Superseded calls resolve `null` and must be ignored by the caller. The caller owns (and must
+ * `close()`) the returned bitmap.
  */
-export function renderCpu(options: CpuDitherOptions): Promise<CpuRenderResult | null> {
+export function renderCpu(request: CpuRenderRequest): Promise<ImageBitmap | null> {
   if (inFlight) {
     pending?.resolve(null);
     return new Promise((resolve) => {
-      pending = { options, resolve };
+      pending = { request, resolve };
     });
   }
-  return runRender(options);
+  return runRender(request);
+}
+
+/** Full-size render for export. Not subject to latest-only scheduling. */
+export async function renderCpuBlob(
+  request: CpuRenderRequest,
+  type: SnapshotType,
+  quality: number,
+): Promise<Blob | null> {
+  const id = await ensureSourceSent();
+  if (id === null) return null;
+  return getWorker().renderBlob(id, request, type, quality);
 }
 
 export async function extractCpuPalette(count: number): Promise<string[] | null> {

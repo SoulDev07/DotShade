@@ -1,4 +1,4 @@
-import { CheckIcon, CpuIcon, LightningIcon, StackIcon } from "@phosphor-icons/react";
+import { CheckIcon, CpuIcon, StackIcon } from "@phosphor-icons/react";
 import { memo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useStudioStore } from "@/state/studio-store";
@@ -25,15 +25,14 @@ export const DitherSection = memo(function DitherSection() {
     <div className="bg-surface/40 space-y-4 p-3.5 sm:p-4">
       <div className="space-y-1.5">
         <label className="text-fg-muted block font-mono text-xs font-bold tracking-wider uppercase">
-          Rendering Engine
+          Dither Method
         </label>
         <SegmentedControl
           value={style.engine}
           onChange={(engine) => setStyle({ engine })}
           options={[
-            { value: "vgpu", label: "WebGPU", icon: LightningIcon },
-            { value: "webgl", label: "WebGL", icon: StackIcon },
-            { value: "cpu", label: "CPU", icon: CpuIcon },
+            { value: "webgl", label: "Ordered", icon: StackIcon },
+            { value: "cpu", label: "Diffusion", icon: CpuIcon },
           ]}
         />
       </div>

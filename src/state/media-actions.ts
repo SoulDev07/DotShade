@@ -1,5 +1,6 @@
 import { toast } from "sonner";
-import { useStudioStore } from "./studio-store";
+import { type StudioSnapshot, scheduleRevoke, useStudioStore } from "./studio-store";
+import { getShareUrl } from "./style-url";
 
 /** Live webcam stream. Module-level so any component can start/stop the camera. */
 let webcamStream: MediaStream | null = null;
@@ -85,13 +86,57 @@ export function toggleOriginal() {
   setViewingOriginal(next);
 }
 
+/** Shared by the header button and the `s` hotkey so both obey the same rules. */
+export function toggleSplit() {
+  if (!canCompare()) {
+    toast.info("Split view is not applicable for procedural patterns");
+    return;
+  }
+  const { setViewingOriginal, setSplitView } = useStudioStore.getState();
+  setViewingOriginal(false);
+  setSplitView((prev) => !prev);
+}
+
+const UNDO_WINDOW_MS = 8000;
+
+/** Resets everything, but keeps the previous state around long enough to undo it. */
 export function resetStudio() {
-  useStudioStore.getState().resetAll();
-  toast.info("Settings reset to defaults");
+  const store = useStudioStore.getState();
+  const wasWebcam = store.isWebcamActive;
+  if (wasWebcam) {
+    stopWebcam();
+    store.setWebcamActive(false);
+  }
+
+  const snapshot: StudioSnapshot = {
+    style: store.style,
+    frame: store.frame,
+    source: store.source,
+    activePresetId: store.activePresetId,
+  };
+  store.resetAll();
+
+  // The replaced blob URL must outlive the undo toast, then it is released.
+  let undone = false;
+  window.setTimeout(() => {
+    if (!undone) scheduleRevoke(snapshot.source.mediaUrl, 0);
+  }, UNDO_WINDOW_MS + 500);
+
+  toast.info("Settings reset to defaults", {
+    duration: UNDO_WINDOW_MS,
+    action: {
+      label: "Undo",
+      onClick: () => {
+        undone = true;
+        const { source } = useStudioStore.getState();
+        // A webcam stream can't be resumed, so only its look comes back.
+        useStudioStore.getState().restoreSnapshot(wasWebcam ? { ...snapshot, source } : snapshot);
+      },
+    },
+  });
 }
 
 export async function copyShareLink() {
-  const { getShareUrl } = await import("./style-url");
   try {
     await navigator.clipboard.writeText(getShareUrl());
     toast.success("Style link copied", { description: "Opens with this style on any image." });

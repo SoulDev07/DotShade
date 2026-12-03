@@ -1,4 +1,4 @@
-import type { SnapshotType } from "./mount-types";
+import type { MountSource } from "./mount-types";
 
 /** What the export dialog needs from whichever canvas is currently producing the output. */
 export interface CaptureSource {
@@ -6,7 +6,10 @@ export interface CaptureSource {
   readonly canvas: HTMLCanvasElement;
   /** Copy the current output into a 2D context. GPU mounts render and read in the same task. */
   drawTo(ctx: CanvasRenderingContext2D, width: number, height: number): void;
-  toBlob(type: SnapshotType, quality?: number): Promise<Blob | null>;
+  /** The element or bitmap feeding the renderer (the live video for webcam export). */
+  getSource(): MountSource | null;
+  /** Animation time of the frame on screen (0 for still sources). */
+  getTime(): number;
 }
 
 let active: CaptureSource | null = null;
