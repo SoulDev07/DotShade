@@ -80,53 +80,51 @@ export function encodeStyle(style: StyleSettings): string {
 
 export function decodeStyle(input: string): Partial<StyleSettings> {
   const out: Partial<StyleSettings> = {};
-  try {
-    let code = String(input ?? "").trim();
-    const hashAt = code.indexOf("#");
-    if (hashAt >= 0) code = code.slice(hashAt + 1);
-    const params = new URLSearchParams(code);
+  let code = input.trim();
+  const hashAt = code.indexOf("#");
+  if (hashAt >= 0) code = code.slice(hashAt + 1);
+  const params = new URLSearchParams(code);
 
-    for (const [key, { field, values }] of Object.entries(ENUM_KEYS)) {
-      const v = params.get(key);
-      if (v !== null && values.includes(v)) (out as Record<string, unknown>)[field] = v;
+  for (const [key, { field, values }] of Object.entries(ENUM_KEYS)) {
+    const v = params.get(key);
+    if (v !== null && values.includes(v)) {
+      (out as Record<string, unknown>)[field] = v;
     }
-    for (const [key, field] of Object.entries(NUMBER_KEYS)) {
-      const raw = params.get(key);
-      if (raw === null || raw.trim() === "") continue;
-      const n = Number(raw);
-      if (!Number.isFinite(n)) continue;
-      const clamped = clampToRange(field, n);
-      (out as Record<string, unknown>)[field] =
-        field === "colorSteps" ? Math.round(clamped) : clamped;
-    }
-    for (const [key, field] of Object.entries(COLOR_KEYS)) {
-      const v = params.get(key);
-      if (v !== null && HEX6.test(v)) out[field] = `#${v.toLowerCase()}`;
-    }
-    const inv = params.get("inv");
-    if (inv === "1" || inv === "0") out.inverted = inv === "1";
+  }
+  for (const [key, field] of Object.entries(NUMBER_KEYS)) {
+    const raw = params.get(key);
+    if (raw === null || raw.trim() === "") continue;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) continue;
+    const clamped = clampToRange(field, n);
+    (out as Record<string, unknown>)[field] =
+      field === "colorSteps" ? Math.round(clamped) : clamped;
+  }
+  for (const [key, field] of Object.entries(COLOR_KEYS)) {
+    const v = params.get(key);
+    if (v !== null && HEX6.test(v)) out[field] = `#${v.toLowerCase()}`;
+  }
+  const inv = params.get("inv");
+  if (inv === "1" || inv === "0") out.inverted = inv === "1";
 
-    const builtIn = params.get("p");
-    const custom = params.get("pc");
-    if (builtIn && PALETTE_MAP.has(builtIn)) {
-      const pal = PALETTE_MAP.get(builtIn);
-      if (pal) {
-        out.paletteId = pal.id;
-        out.palette = [...pal.colors];
-      }
-    } else if (custom) {
-      const colors = custom
-        .split("-")
-        .filter((c) => HEX6.test(c))
-        .slice(0, MAX_PALETTE_COLORS)
-        .map((c) => `#${c.toLowerCase()}`);
-      if (colors.length > 0) {
-        out.paletteId = "custom";
-        out.palette = colors;
-      }
+  const builtIn = params.get("p");
+  const custom = params.get("pc");
+  if (builtIn && PALETTE_MAP.has(builtIn)) {
+    const pal = PALETTE_MAP.get(builtIn);
+    if (pal) {
+      out.paletteId = pal.id;
+      out.palette = [...pal.colors];
     }
-  } catch {
-    return {};
+  } else if (custom) {
+    const colors = custom
+      .split("-")
+      .filter((c) => HEX6.test(c))
+      .slice(0, MAX_PALETTE_COLORS)
+      .map((c) => `#${c.toLowerCase()}`);
+    if (colors.length > 0) {
+      out.paletteId = "custom";
+      out.palette = colors;
+    }
   }
   return out;
 }

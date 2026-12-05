@@ -11,9 +11,9 @@ export function useFullscreen(ref: RefObject<HTMLElement | null>) {
 
   const toggle = useCallback(() => {
     if (!document.fullscreenElement) {
-      ref.current?.requestFullscreen?.().catch(() => setIsFullscreen(false));
+      ref.current?.requestFullscreen().catch(() => setIsFullscreen(false));
     } else {
-      document.exitFullscreen?.().catch(() => {});
+      document.exitFullscreen().catch(() => {});
     }
   }, [ref]);
 

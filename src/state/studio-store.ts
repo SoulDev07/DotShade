@@ -17,7 +17,6 @@ export interface MediaDimensions {
   height: number;
 }
 
-/** The current image source, decoded once and shared by every consumer. */
 export interface DecodedImage {
   url: string;
   bitmap: ImageBitmap;
@@ -25,7 +24,6 @@ export interface DecodedImage {
   height: number;
 }
 
-/** Everything esetAll replaces, so a reset can be undone. */
 export interface StudioSnapshot {
   style: StyleSettings;
   frame: FrameSettings;
@@ -53,7 +51,6 @@ interface StudioState {
   applyStyle: (style: StyleSettings) => void;
   applyPalette: (id: string) => void;
   randomize: () => { pattern: string; paletteName: string };
-  /** Back to defaults. Does not revoke the old blob URL, so a reset can be undone. */
   resetAll: () => void;
   resetAdjustments: () => void;
   restoreSnapshot: (snapshot: StudioSnapshot) => void;
@@ -66,8 +63,7 @@ interface StudioState {
   setDecodedImage: (value: DecodedImage | null) => void;
 }
 
-/** Blob URLs are revoked shortly after replacement so in-flight loads can finish. */
-export function scheduleRevoke(url: string | undefined, delayMs = 1500) {
+export function scheduleRevoke(url?: string, delayMs = 1500) {
   if (!url?.startsWith("blob:") || typeof window === "undefined") return;
   window.setTimeout(() => URL.revokeObjectURL(url), delayMs);
 }
@@ -105,7 +101,6 @@ export const useStudioStore = create<StudioState>()(
       const preset = PRESET_MAP.get(id);
       if (!preset) return;
       set((s) => {
-        // A preset defines the whole look but leaves the user's tone adjustments alone.
         const {
           engine,
           cpuAlgorithm,
@@ -226,7 +221,6 @@ export const useStudioStore = create<StudioState>()(
   })),
 );
 
-/** Flattened settings for the engine mounts. */
 export function selectRenderSettings(s: {
   style: StyleSettings;
   frame: FrameSettings;

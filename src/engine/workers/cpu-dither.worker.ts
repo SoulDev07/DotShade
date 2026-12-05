@@ -4,9 +4,7 @@ import { extractPaletteFromImageData } from "../gif-export";
 import { getCellSize } from "../mount-types";
 import type { FrameSettings } from "../types";
 
-/** Everything needed to produce one CPU frame at an arbitrary output size. */
 export interface CpuRenderRequest {
-  /** Output size in pixels. The dither grid is derived from it, exactly like the GPU path. */
   width: number;
   height: number;
   pxSize: number;
@@ -14,7 +12,6 @@ export interface CpuRenderRequest {
   options: CpuDitherOptions;
 }
 
-/** Palette extraction works on a small copy; quantizing millions of pixels adds nothing. */
 const PALETTE_SAMPLE_DIM = 256;
 
 let sourceId = -1;
@@ -26,10 +23,6 @@ function fitSize(w: number, h: number, maxDim: number): { w: number; h: number }
   return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
 }
 
-/**
- * Draws the bitmap into `ctx` (in output-pixel units) with the same fit / scale / rotation /
- * offset maths as the GPU shader's `computeImageUV`.
- */
 function drawFramed(
   ctx: OffscreenCanvasRenderingContext2D,
   bitmap: ImageBitmap,
@@ -55,7 +48,6 @@ function drawFramed(
   ctx.drawImage(bitmap, (-boxW * scale) / 2, (-boxH * scale) / 2, boxW * scale, boxH * scale);
 }
 
-/** frame -> downscale to the dither grid -> error diffusion -> nearest-neighbour upscale. */
 function renderCanvas(bitmap: ImageBitmap, req: CpuRenderRequest): OffscreenCanvas {
   const width = Math.max(1, Math.round(req.width));
   const height = Math.max(1, Math.round(req.height));
@@ -85,7 +77,6 @@ function renderCanvas(bitmap: ImageBitmap, req: CpuRenderRequest): OffscreenCanv
 }
 
 export const cpuDitherWorker = {
-  /** Keeps the full-resolution bitmap so any output size can be rendered from it. */
   setSource(id: number, bitmap: ImageBitmap): { width: number; height: number } {
     sourceBitmap?.close();
     sourceBitmap = bitmap;
@@ -100,7 +91,6 @@ export const cpuDitherWorker = {
     return { width: bitmap.width, height: bitmap.height };
   },
 
-  /** Returns `null` when the requested source is no longer the loaded one. */
   render(id: number, req: CpuRenderRequest): ImageBitmap | null {
     if (id !== sourceId || !sourceBitmap) return null;
     const bitmap = renderCanvas(sourceBitmap, req).transferToImageBitmap();

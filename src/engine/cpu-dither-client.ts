@@ -15,14 +15,11 @@ function getWorker(): Comlink.Remote<CpuDitherWorkerApi> {
   return worker;
 }
 
-// The decoded bitmap lives on the main thread until something needs the worker. It is then
-// cloned and transferred exactly once per source.
 let currentBitmap: ImageBitmap | null = null;
 let currentId = 0;
 let sentId = -1;
 let sending: Promise<void> | null = null;
 
-/** Registers the shared decoded bitmap as the CPU engine's source. Nothing is sent yet. */
 export function setCpuSource(bitmap: ImageBitmap | null) {
   currentBitmap = bitmap;
   currentId++;
@@ -75,11 +72,6 @@ async function runRender(request: CpuRenderRequest): Promise<ImageBitmap | null>
   }
 }
 
-/**
- * Latest-only scheduling: while a job is running only the newest request is kept.
- * Superseded calls resolve `null` and must be ignored by the caller. The caller owns (and must
- * `close()`) the returned bitmap.
- */
 export function renderCpu(request: CpuRenderRequest): Promise<ImageBitmap | null> {
   if (inFlight) {
     pending?.resolve(null);
@@ -90,7 +82,6 @@ export function renderCpu(request: CpuRenderRequest): Promise<ImageBitmap | null
   return runRender(request);
 }
 
-/** Full-size render for export. Not subject to latest-only scheduling. */
 export async function renderCpuBlob(
   request: CpuRenderRequest,
   type: SnapshotType,

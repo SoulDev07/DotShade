@@ -43,7 +43,6 @@ export type ProceduralShape = (typeof PROCEDURAL_SHAPES)[number];
 
 export type MediaType = "image" | "video" | "procedural";
 
-/** Everything that defines the *look*. This is what share links carry. */
 export interface StyleSettings {
   engine: EngineMode;
   ditherType: DitherPattern;
@@ -68,7 +67,6 @@ export interface StyleSettings {
   animationSpeed: number;
 }
 
-/** How the source is placed on the stage. Never shared. */
 export interface FrameSettings {
   fit: FitMode;
   scale: number;
@@ -77,12 +75,10 @@ export interface FrameSettings {
   offsetY: number;
 }
 
-/** Which media is loaded. */
 export interface SourceState {
   mediaType: MediaType;
   mediaUrl: string;
   animated: boolean;
 }
 
-/** Flattened settings handed to the engine mounts. */
 export type RenderSettings = StyleSettings & FrameSettings & { animated: boolean };

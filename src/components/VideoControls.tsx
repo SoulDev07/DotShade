@@ -36,7 +36,7 @@ export const VideoControls = React.memo(function VideoControls({
     const onPause = () => setIsPlaying(false);
     const onTimeUpdate = () => setCurrentTime(video.currentTime);
     const onLoadedMetadata = () => {
-      setDuration(video.duration || 0);
+      setDuration(video.duration);
       setIsLooping(video.loop);
       setIsMuted(video.muted);
     };

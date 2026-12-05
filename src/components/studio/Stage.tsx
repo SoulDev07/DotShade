@@ -16,7 +16,6 @@ const FIT_CLASS = {
   cover: "object-cover",
 } as const;
 
-/** Frame transform applied to the raw source so it lines up with the dithered output. */
 function useFrameStyle(): { className: string; style: React.CSSProperties } {
   const frame = useStudioStore(useShallow((s) => s.frame));
   return {
@@ -28,7 +27,6 @@ function useFrameStyle(): { className: string; style: React.CSSProperties } {
   };
 }
 
-/** The un-dithered source, shown in split view. */
 const OriginalMedia = memo(function OriginalMedia() {
   const { className, style } = useFrameStyle();
   const mediaType = useStudioStore((s) => s.source.mediaType);
@@ -76,7 +74,6 @@ const OriginalMedia = memo(function OriginalMedia() {
   );
 });
 
-/** Full-stage original (hold/toggle "SOURCE"): the still image and the "RAW" badge. */
 const OriginalOverlay = memo(function OriginalOverlay() {
   const { className, style } = useFrameStyle();
   const mediaType = useStudioStore((s) => s.source.mediaType);
@@ -116,7 +113,6 @@ const OriginalOverlay = memo(function OriginalOverlay() {
   );
 });
 
-/** Hidden/raw `<video>` that feeds both GPU engines and the raw-video view. */
 function SourceVideo({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
   const mediaType = useStudioStore((s) => s.source.mediaType);
   const mediaUrl = useStudioStore((s) => s.source.mediaUrl);
@@ -154,7 +150,6 @@ function SourceVideo({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null
   );
 }
 
-/** Video dimensions come from the element's metadata; image dimensions from the decoded bitmap. */
 function useVideoDimensions(videoRef: RefObject<HTMLVideoElement | null>) {
   const mediaType = useStudioStore((s) => s.source.mediaType);
   const mediaUrl = useStudioStore((s) => s.source.mediaUrl);

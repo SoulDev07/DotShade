@@ -13,16 +13,11 @@ import { type CpuRenderRequest, renderCpu } from "@/engine/cpu-dither-client";
 import { getPixelRatio } from "@/lib/dpr";
 import { useStudioStore } from "@/state/studio-store";
 
-/** Live preview cap; exports render at their own size. */
+// Cap preview resolution to bound main-worker transfer latency and allocation size
 const MAX_PREVIEW_DIM = 2400;
 
 let videoNoticeShown = false;
 
-/**
- * Diffusion (CPU) canvas. The worker keeps the full-resolution source and renders the framed,
- * dithered result at the canvas size, so Pixel Size, saturation and framing behave exactly like
- * they do on the GPU path. Superseded requests are dropped by the client.
- */
 export function CpuCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -58,7 +53,7 @@ export function CpuCanvas() {
     }
   }, [isStill]);
 
-  // Track the container in device pixels, coalescing resize bursts into one update per frame.
+  // Batch observer notifications to rAF to avoid intermediate layout recalculations
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;

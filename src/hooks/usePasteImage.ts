@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { loadImageFile } from "@/state/media-actions";
 
-/** Pasting an image from the clipboard loads it into the studio. */
 export function usePasteImage() {
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {

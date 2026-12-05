@@ -14,7 +14,6 @@ const range = (min: number, max: number, step: number, def: number): SettingRang
   default: def,
 });
 
-/** Single source of truth for every numeric setting (sliders, codec clamping, reset). */
 export const SETTING_RANGES = {
   pxSize: range(0.5, 16, 0.5, DEFAULT_STYLE.pxSize),
   threshold: range(0, 1, 0.02, DEFAULT_STYLE.threshold),

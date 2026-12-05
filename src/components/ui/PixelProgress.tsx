@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 
 interface PixelProgressProps {
-  /** 0..100 */
   value: number;
   className?: string;
 }

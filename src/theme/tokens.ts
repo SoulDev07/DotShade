@@ -1,7 +1,3 @@
-/**
- * TS mirror of each theme's key colours, for places CSS variables can't reach
- * (viewport theme-color, the PWA manifest, static SVG art). Keep in sync with globals.css.
- */
 export const THEME_IDS = ["night", "paper", "phosphor", "amber"] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 

@@ -1,10 +1,3 @@
-/**
- * Coalesces draw requests into at most one rAF, and drives the three render policies:
- *  - dirty-only (still images): draws once per `invalidate()`
- *  - continuous (procedural animation): draws every frame
- *  - video: draws when a new video frame is presented (requestVideoFrameCallback),
- *    so a paused video costs nothing.
- */
 export class FrameScheduler {
   private rafId = 0;
   private continuous = false;
@@ -13,19 +6,11 @@ export class FrameScheduler {
 
   private video: HTMLVideoElement | null = null;
   private videoCallbackId = 0;
-  private usesVideoCallback = false;
 
   constructor(
-    /** Called once per scheduled frame. `dt` is seconds since the previous continuous frame. */
     private readonly onFrame: (dt: number) => void,
-    /** Called when a new video frame is available, before the redraw. */
     private readonly onVideoFrame: () => void,
   ) {}
-
-  /** True when the video can't signal new frames and must be polled every rAF. */
-  get isPollingVideo(): boolean {
-    return this.video !== null && !this.usesVideoCallback;
-  }
 
   invalidate() {
     if (this.disposed) return;
@@ -43,28 +28,21 @@ export class FrameScheduler {
     this.unwatchVideo();
     if (!video) return;
     this.video = video;
-    if ("requestVideoFrameCallback" in video) {
-      this.usesVideoCallback = true;
-      const tick = () => {
-        if (this.disposed || this.video !== video) return;
-        this.onVideoFrame();
-        this.invalidate();
-        this.videoCallbackId = video.requestVideoFrameCallback(tick);
-      };
+    const tick = () => {
+      if (this.disposed || this.video !== video) return;
+      this.onVideoFrame();
+      this.invalidate();
       this.videoCallbackId = video.requestVideoFrameCallback(tick);
-    } else {
-      this.usesVideoCallback = false;
-      this.setContinuous(true);
-    }
+    };
+    this.videoCallbackId = video.requestVideoFrameCallback(tick);
   }
 
   private unwatchVideo() {
-    if (this.video && this.usesVideoCallback && this.videoCallbackId) {
-      this.video.cancelVideoFrameCallback?.(this.videoCallbackId);
+    if (this.video && this.videoCallbackId) {
+      this.video.cancelVideoFrameCallback(this.videoCallbackId);
     }
     this.video = null;
     this.videoCallbackId = 0;
-    this.usesVideoCallback = false;
   }
 
   private schedule() {

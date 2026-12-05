@@ -6,7 +6,6 @@ export interface ColorPalette {
   category: "retro" | "monochrome" | "paper" | "stylized" | "custom";
   colors: string[];
   description: string;
-  /** Explicit colour roles for two/three-colour modes; defaults to first / last / second. */
   roles?: PaletteRoles;
 }
 
@@ -299,12 +298,11 @@ export const RETRO_PALETTES: ColorPalette[] = [
   },
 ];
 
-/** Palette registry indexed by ID. */
 export const PALETTE_MAP = new Map<string, ColorPalette>(
   RETRO_PALETTES.map((palette) => [palette.id, palette]),
 );
 
-/** Converts hex colors to a flat Float32Array for WebGL vec4 palette uniforms */
+// Packs hex colors into contiguous Float32Array memory for vec4 uniform array upload
 export function paletteToVec4Array(
   colors: string[],
   maxColors = 16,
@@ -315,7 +313,7 @@ export function paletteToVec4Array(
       ? targetBuffer
       : new Float32Array(maxColors * 4);
   for (let i = 0; i < maxColors; i++) {
-    const colorHex = i < colors.length ? colors[i] : colors[colors.length - 1] || "#000000";
+    const colorHex = i < colors.length ? colors[i] : colors[colors.length - 1];
     const [r, g, b, a] = hexToNormalizedRgba(colorHex);
     result[i * 4 + 0] = r;
     result[i * 4 + 1] = g;

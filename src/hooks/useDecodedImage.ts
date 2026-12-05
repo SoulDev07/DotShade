@@ -4,10 +4,6 @@ import { setCpuSource } from "@/engine/cpu-dither-client";
 import { decodeImageUrl } from "@/lib/decode-image";
 import { useStudioStore } from "@/state/studio-store";
 
-/**
- * Decodes the current image source exactly once and publishes `{ bitmap, width, height }`
- * to the store. The GPU mounts, the CPU worker and palette extraction all share that bitmap.
- */
 export function useDecodedImage() {
   const mediaType = useStudioStore((s) => s.source.mediaType);
   const mediaUrl = useStudioStore((s) => s.source.mediaUrl);
@@ -33,7 +29,6 @@ export function useDecodedImage() {
         setDecodedImage({ url: mediaUrl, bitmap, width: bitmap.width, height: bitmap.height });
         setCpuSource(bitmap);
         setMediaDimensions({ width: bitmap.width, height: bitmap.height });
-        // Closed after publishing, so consumers swap to the new bitmap first.
         previous?.bitmap.close();
       })
       .catch((err) => {

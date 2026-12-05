@@ -3,11 +3,9 @@ import { cn } from "@/lib/utils";
 
 interface SelectableCardProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   selected: boolean;
-  /** `solid` inverts the card when selected; `outline` thickens the border instead. */
   variant?: "solid" | "outline";
 }
 
-/** Palette / preset / pattern / sample cards. */
 export function SelectableCard({
   selected,
   variant = "solid",

@@ -5,7 +5,6 @@ interface ToggleChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   selected: boolean;
 }
 
-/** Small toggle button; the one place the "selected = inverted" style is defined. */
 export function ToggleChip({ selected, className, type = "button", ...props }: ToggleChipProps) {
   return (
     <button

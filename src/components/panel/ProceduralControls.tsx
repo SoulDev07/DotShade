@@ -16,7 +16,6 @@ const SHAPE_LABELS: Record<ProceduralShape, string> = {
   sphere: "Sphere",
 };
 
-/** Shape, animation and speed for the generated (procedural) source. */
 export const ProceduralControls = memo(function ProceduralControls() {
   const { shape, speed } = useStudioStore(
     useShallow((s) => ({ shape: s.style.proceduralShape, speed: s.style.animationSpeed })),

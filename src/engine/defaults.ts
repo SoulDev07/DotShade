@@ -1,6 +1,5 @@
 import type { FrameSettings, SourceState, StyleSettings } from "./types";
 
-/** Fallback colours when a colour string is missing or unparseable. */
 export const DEFAULT_COLORS = {
   back: "#000000",
   front: "#ffffff",

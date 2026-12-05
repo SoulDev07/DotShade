@@ -15,10 +15,6 @@ export class ClientGifEncoder {
     this.gif = GIFEncoder();
   }
 
-  /**
-   * @param palette Fixed palette shared by all frames. Pass `null` to quantize once from the
-   * first frame and reuse that palette for every later frame (avoids per-frame flicker).
-   */
   public start(palette: string[] | null, loop = 0) {
     this.gif.reset();
     this.loopCount = loop;

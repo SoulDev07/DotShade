@@ -4,11 +4,10 @@ import type { MountSource } from "../mount-types";
 import type { RenderSettings, StyleSettings } from "../types";
 import { OffscreenRenderer, throwIfAborted } from "./output";
 
-/** The fixed palette for a colour mode, or `null` to quantize once from the first frame. */
 export function getGifPalette(s: StyleSettings): string[] | null {
   switch (s.colorMode) {
     case "palette":
-      return s.palette.length > 0 ? s.palette : [DEFAULT_COLORS.back, DEFAULT_COLORS.front];
+      return s.palette;
     case "duotone":
       return [s.colorBack, s.colorFront];
     case "paper":
@@ -21,11 +20,8 @@ export function getGifPalette(s: StyleSettings): string[] | null {
 }
 
 export type GifSource =
-  /** Fixed time steps: frame `i` is rendered at `i / fps`. */
   | { kind: "procedural" }
-  /** An uploaded clip, decoded at exact timestamps starting at `start` seconds. */
   | { kind: "video"; file: Blob; start: number }
-  /** A live element (webcam), captured in real time. */
   | { kind: "live"; element: MountSource };
 
 export interface GifExportOptions {
@@ -36,7 +32,6 @@ export interface GifExportOptions {
   frames: number;
   fps: number;
   signal: AbortSignal;
-  /** 0..1 */
   onProgress: (progress: number) => void;
 }
 
@@ -70,7 +65,7 @@ export async function exportGif(opts: GifExportOptions): Promise<Blob> {
         throwIfAborted(signal);
         renderer.renderFrame(null, i * step * settings.animationSpeed);
         addFrame(i);
-        // Let the progress UI and the encoder worker breathe; this is not a timing source.
+        // Yield execution to allow worker message dispatch and UI progress updates
         if (i % 4 === 3) await sleep(0);
       }
     } else if (source.kind === "video") {
@@ -99,7 +94,7 @@ export async function exportGif(opts: GifExportOptions): Promise<Blob> {
         i++;
       }
     } else {
-      // Live capture can't be sped up: one frame per interval.
+      // Live streaming sources require wall-clock throttled capture
       for (let i = 0; i < frames; i++) {
         throwIfAborted(signal);
         renderer.renderFrame(source.element, 0);

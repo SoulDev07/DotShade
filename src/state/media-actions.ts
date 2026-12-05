@@ -2,7 +2,6 @@ import { toast } from "sonner";
 import { type StudioSnapshot, scheduleRevoke, useStudioStore } from "./studio-store";
 import { getShareUrl } from "./style-url";
 
-/** Live webcam stream. Module-level so any component can start/stop the camera. */
 let webcamStream: MediaStream | null = null;
 let preWebcamSource: { mediaType: "image" | "video" | "procedural"; animated: boolean } | null =
   null;
@@ -23,7 +22,6 @@ export function loadVideoFile(file: File, message = "Uploaded video") {
   toast.success(message, { description: file.name });
 }
 
-/** Handles a dropped file: images and videos load, anything else is ignored. */
 export function loadDroppedFile(file: File) {
   if (file.type.startsWith("image/")) loadImageFile(file, "Loaded image into workspace");
   else if (file.type.startsWith("video/")) loadVideoFile(file, "Loaded video into workspace");
@@ -69,7 +67,6 @@ export async function toggleWebcam() {
   }
 }
 
-/** Whether the original/split views make sense for the current source. */
 export function canCompare(): boolean {
   const { source, isWebcamActive } = useStudioStore.getState();
   return source.mediaType !== "procedural" || isWebcamActive;
@@ -86,7 +83,6 @@ export function toggleOriginal() {
   setViewingOriginal(next);
 }
 
-/** Shared by the header button and the `s` hotkey so both obey the same rules. */
 export function toggleSplit() {
   if (!canCompare()) {
     toast.info("Split view is not applicable for procedural patterns");
@@ -99,7 +95,6 @@ export function toggleSplit() {
 
 const UNDO_WINDOW_MS = 8000;
 
-/** Resets everything, but keeps the previous state around long enough to undo it. */
 export function resetStudio() {
   const store = useStudioStore.getState();
   const wasWebcam = store.isWebcamActive;
@@ -116,7 +111,6 @@ export function resetStudio() {
   };
   store.resetAll();
 
-  // The replaced blob URL must outlive the undo toast, then it is released.
   let undone = false;
   window.setTimeout(() => {
     if (!undone) scheduleRevoke(snapshot.source.mediaUrl, 0);
@@ -129,7 +123,6 @@ export function resetStudio() {
       onClick: () => {
         undone = true;
         const { source } = useStudioStore.getState();
-        // A webcam stream can't be resumed, so only its look comes back.
         useStudioStore.getState().restoreSnapshot(wasWebcam ? { ...snapshot, source } : snapshot);
       },
     },

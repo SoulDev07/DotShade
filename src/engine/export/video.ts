@@ -1,4 +1,3 @@
-import { DEFAULT_COLORS } from "../defaults";
 import type { RenderSettings } from "../types";
 import { OffscreenRenderer, throwIfAborted } from "./output";
 
@@ -7,11 +6,9 @@ export type VideoFormat = "mp4" | "webm";
 export interface VideoExportOptions {
   settings: RenderSettings;
   format: VideoFormat;
-  /** Output size in pixels (even numbers). */
   width: number;
   height: number;
   signal: AbortSignal;
-  /** 0..1 */
   onProgress: (progress: number) => void;
 }
 
@@ -21,7 +18,6 @@ function mimeFor(format: VideoFormat) {
   return format === "mp4" ? "video/mp4" : "video/webm";
 }
 
-/** Picks a codec the browser can actually encode for the container. */
 async function pickCodec(format: VideoFormat) {
   const { canEncodeVideo } = await loadMediabunny();
   const candidates =
@@ -36,7 +32,6 @@ async function pickCodec(format: VideoFormat) {
   );
 }
 
-/** Canvas the encoder reads from. Cleared to the background colour so empty areas aren't black. */
 function createFrameCanvas(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -48,15 +43,9 @@ function createFrameCanvas(width: number, height: number) {
 
 export interface VideoFileExportOptions extends VideoExportOptions {
   file: Blob;
-  /** Seconds into the source; omit both for the whole clip. */
   trim?: { start: number; end?: number };
 }
 
-/**
- * Re-renders every frame of an uploaded video through the dither shader, frame-accurately,
- * and keeps the original audio. Runs as fast as the encoder allows, independent of playback
- * and of whether the tab is visible.
- */
 export async function exportVideoFile(opts: VideoFileExportOptions): Promise<Blob> {
   const { settings, format, width, height, signal, onProgress, file, trim } = opts;
   const mb = await loadMediabunny();
@@ -88,7 +77,7 @@ export async function exportVideoFile(opts: VideoFileExportOptions): Promise<Blo
         processedWidth: width,
         processedHeight: height,
         process: (sample) => {
-          // `draw` applies the file's rotation/flip metadata, so portrait phone clips are upright.
+          // Normalize container rotation and orientation transforms before upload
           const w = sample.displayWidth;
           const h = sample.displayHeight;
           if (scratch.width !== w || scratch.height !== h) {
@@ -97,7 +86,7 @@ export async function exportVideoFile(opts: VideoFileExportOptions): Promise<Blo
           }
           sample.draw(scratchCtx, 0, 0);
           renderer.renderFrame(scratch, 0);
-          frameCtx.fillStyle = settings.colorBack || DEFAULT_COLORS.back;
+          frameCtx.fillStyle = settings.colorBack;
           frameCtx.fillRect(0, 0, width, height);
           renderer.copyTo(frameCtx);
           return frameCanvas;
@@ -132,10 +121,6 @@ export interface ProceduralVideoExportOptions extends VideoExportOptions {
   fps?: number;
 }
 
-/**
- * Procedural patterns have no source video, so frames are rendered at fixed time steps
- * (`i / fps`). Playback speed is exact and the encode isn't tied to wall-clock time.
- */
 export async function exportProceduralVideo(opts: ProceduralVideoExportOptions): Promise<Blob> {
   const { settings, format, width, height, signal, onProgress, seconds, fps = 30 } = opts;
   const mb = await loadMediabunny();
@@ -173,7 +158,7 @@ export async function exportProceduralVideo(opts: ProceduralVideoExportOptions):
     try {
       if (output.state !== "finalized") await output.cancel();
     } catch {
-      // Already torn down.
+      // Stream teardown completed
     }
     throw err;
   } finally {
@@ -181,10 +166,6 @@ export async function exportProceduralVideo(opts: ProceduralVideoExportOptions):
   }
 }
 
-/**
- * Real-time capture of the live canvas. Only used for webcam, which can't be re-rendered
- * frame by frame because its frames only exist while the camera runs.
- */
 export async function recordLiveCanvas(opts: {
   canvas: HTMLCanvasElement;
   seconds: number;

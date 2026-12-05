@@ -50,10 +50,6 @@ const UNIFORM_NAMES = [
 type Uniforms = Record<(typeof UNIFORM_NAMES)[number], WebGLUniformLocation | null>;
 
 export interface WebGLMountOptions {
-  /**
-   * A headless mount has no render loop: it only draws when `render()` / `renderFrame()` is
-   * called. Used for offscreen exports, which must be deterministic and independent of rAF.
-   */
   headless?: boolean;
 }
 
@@ -77,7 +73,6 @@ export class DitherWebGLMount implements DitherMount {
   private imageAspectRatio = 1;
   private hasImage = false;
 
-  // Cached uniform buffers to avoid per-frame allocations
   private cachedBackRgba = new Float32Array(4);
   private cachedFrontRgba = new Float32Array(4);
   private cachedHlRgba = new Float32Array(4);
@@ -130,7 +125,6 @@ export class DitherWebGLMount implements DitherMount {
     this.invalidate();
   }
 
-  /** The browser may drop the GL context (backgrounded mobile tabs, GPU resets). */
   private onContextLost = (event: Event) => {
     event.preventDefault();
     this.contextLost = true;
@@ -151,10 +145,9 @@ export class DitherWebGLMount implements DitherMount {
     this.invalidate();
   };
 
-  /** Procedural animation runs every frame; still images and video redraw on demand. */
   private isContinuous(): boolean {
     if (this.headless) return false;
-    if (this.imageSource instanceof HTMLVideoElement) return this.scheduler.isPollingVideo;
+    if (this.imageSource instanceof HTMLVideoElement) return false;
     return this.options.animated && !this.hasImage;
   }
 
@@ -289,7 +282,7 @@ export class DitherWebGLMount implements DitherMount {
       this.cachedColorHighlight = this.options.colorHighlight;
     }
     const paletteColors =
-      this.options.palette?.length > 0
+      this.options.palette.length > 0
         ? this.options.palette
         : [DEFAULT_COLORS.back, DEFAULT_COLORS.front];
     const paletteKey = paletteColors.join(",");
@@ -302,13 +295,11 @@ export class DitherWebGLMount implements DitherMount {
 
   public updateTexture() {
     if (this.isDisposed || this.contextLost || !this.imageSource || !this.texture) return;
-    // A video that hasn't decoded a frame yet can't be uploaded; the next frame retries.
     if (this.imageSource instanceof HTMLVideoElement && this.imageSource.readyState < 2) return;
     const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
 
     const { width: srcW, height: srcH } = getSourceSize(this.imageSource);
-    // Video dimensions only become known after metadata loads, so track them on every upload.
     if (srcW > 0 && srcH > 0) this.imageAspectRatio = srcW / srcH;
 
     if (srcW > 0 && srcH > 0 && this.texWidth === srcW && this.texHeight === srcH) {
@@ -333,7 +324,6 @@ export class DitherWebGLMount implements DitherMount {
     if (source !== this.imageSource) {
       this.setImage(source);
     } else if (source) {
-      // Same object, new pixels (a reused scratch canvas or a playing video).
       const { width, height } = getSourceSize(source);
       this.imageAspectRatio = width / Math.max(1, height);
       this.updateTexture();
@@ -342,7 +332,6 @@ export class DitherWebGLMount implements DitherMount {
     this.render();
   }
 
-  /** Draws one frame synchronously. Uploads a new video frame first when one is pending. */
   public render() {
     if (this.isDisposed || this.contextLost || !this.program || !this.uniforms) return;
     const gl = this.gl;
@@ -357,8 +346,7 @@ export class DitherWebGLMount implements DitherMount {
     gl.bindVertexArray(this.vao);
 
     if (!this.headless && this.imageSource instanceof HTMLVideoElement) {
-      const polling = this.scheduler.isPollingVideo && !this.imageSource.paused;
-      if (this.videoDirty || polling) {
+      if (this.videoDirty) {
         this.videoDirty = false;
         if (this.imageSource.readyState >= 2) this.updateTexture();
       }
@@ -426,11 +414,9 @@ export class DitherWebGLMount implements DitherMount {
       this.gl.deleteBuffer(this.posBuffer);
       this.posBuffer = null;
     }
-    // Offscreen export canvases are never attached to the page; free their GPU memory now.
     if (this.headless) this.gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 
-  /** Without preserveDrawingBuffer the buffer is only valid right after a draw, so draw and read in one task. */
   public captureTo(ctx: CanvasRenderingContext2D, width: number, height: number) {
     this.render();
     ctx.drawImage(this.canvas, 0, 0, width, height);

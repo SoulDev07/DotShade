@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-/** SSR-safe media query subscription. Server and first client render report `false`. */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (notify) => {

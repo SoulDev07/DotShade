@@ -43,7 +43,7 @@ const IMAGE_MIME: Record<ImageFormat, SnapshotType> = {
   jpeg: "image/jpeg",
 };
 
-/** H.264 level limits make anything above 4K a gamble. */
+// H.264 level 5.2 bounds max dimension to 4096 across typical hardware decoders
 const MAX_VIDEO_DIMENSION = 4096;
 
 interface ChoiceProps<T extends string | number> {
@@ -115,7 +115,6 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
         ? "procedural"
         : "still";
   const isMotion = kind !== "still";
-  // The diffusion engine only works on a decoded still image.
   const motionUnavailable = isMotion && engine === "cpu";
 
   const tabs = useMemo(() => {
@@ -134,7 +133,6 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
   const [imageScale, setImageScale] = useState(1);
   const [videoFormat, setVideoFormat] = useState<VideoFormat>("mp4");
   const [videoScale, setVideoScale] = useState(1);
-  /** Seconds; 0 means the whole clip (uploaded video only). */
   const [videoSeconds, setVideoSeconds] = useState(5);
   const [gifFrames, setGifFrames] = useState(30);
   const [gifFps, setGifFps] = useState(15);
@@ -148,14 +146,12 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
     if (isOpen) {
       setActiveTab(isMotion && !motionUnavailable ? "video" : "image");
     } else {
-      // Closing the dialog also stops whatever it was exporting.
       abortRef.current?.abort();
     }
   }, [isOpen, isMotion, motionUnavailable]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  // Webcam capture is real-time WebM only; a whole-clip range needs a file.
   const effectiveFormat: VideoFormat = kind === "webcam" ? "webm" : videoFormat;
   const effectiveSeconds = kind === "video" ? videoSeconds : videoSeconds || 5;
 
@@ -181,7 +177,6 @@ export function ExportModal({ isOpen, onClose }: ExportModalProps) {
     ) => Promise<{
       message: string;
       description?: string;
-      /** Omit when the result went somewhere other than a download (the clipboard). */
       file?: { blob: Blob; filename: string };
     }>,
   ) => {

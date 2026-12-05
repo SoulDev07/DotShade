@@ -43,9 +43,7 @@ export interface Preset {
   name: string;
   desc: string;
   category: PresetCategory;
-  /** Hardware palette; its colours come from PALETTE_MAP (never duplicated here). */
   paletteId?: string;
-  /** Overrides applied on top of DEFAULT_STYLE. */
   style: Partial<StyleSettings>;
 }
 
@@ -249,7 +247,6 @@ export const PRESETS: Preset[] = [
 
 export const PRESET_MAP = new Map(PRESETS.map((p) => [p.id, p]));
 
-/** Style overrides for a preset, with hardware-palette colours filled in from the registry. */
 export function resolvePresetStyle(preset: Preset): Partial<StyleSettings> {
   const out: Partial<StyleSettings> = { ...preset.style };
   if (preset.paletteId) {
@@ -262,7 +259,6 @@ export function resolvePresetStyle(preset: Preset): Partial<StyleSettings> {
   return out;
 }
 
-/** Swatch colours for a preset card, derived from its palette or back/front colours. */
 export function getPresetSwatches(preset: Preset): string[] {
   const resolved = resolvePresetStyle(preset);
   if (preset.paletteId && resolved.palette && resolved.colorMode === "palette") {
@@ -276,18 +272,17 @@ export function getPresetSwatches(preset: Preset): string[] {
   return [back, front];
 }
 
-/** Preset whose overrides all match the given style, preferring the most specific match. */
 export function findMatchingPresetId(style: StyleSettings): string | null {
   let best: { id: string; size: number } | null = null;
   for (const preset of PRESETS) {
-    const overrides = resolvePresetStyle(preset) as Record<string, unknown>;
-    const keys = Object.keys(overrides);
+    const overrides = resolvePresetStyle(preset);
+    const keys = Object.keys(overrides) as (keyof StyleSettings)[];
     const matches = keys.every((k) => {
-      const a = (style as unknown as Record<string, unknown>)[k];
+      const a = style[k];
       const b = overrides[k];
       return Array.isArray(a) && Array.isArray(b) ? a.join() === b.join() : a === b;
     });
     if (matches && (!best || keys.length > best.size)) best = { id: preset.id, size: keys.length };
   }
-  return best?.id ?? null;
+  return best ? best.id : null;
 }

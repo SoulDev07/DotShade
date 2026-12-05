@@ -14,15 +14,10 @@ import { cn } from "@/lib/utils";
 import { selectRenderSettings, useStudioStore } from "@/state/studio-store";
 
 interface DitherCanvasProps {
-  /** The hidden `<video>` element that feeds video and webcam sources. */
   videoRef: React.RefObject<HTMLVideoElement | null>;
   className?: string;
 }
 
-/**
- * GPU canvas (WebGL2). It never receives settings as props: it reads them from the store and
- * pushes changes straight into the mount, so dragging a slider doesn't re-render React at all.
- */
 export const DitherCanvas = memo(function DitherCanvas({ videoRef, className }: DitherCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -54,7 +49,7 @@ export const DitherCanvas = memo(function DitherCanvas({ videoRef, className }: 
     const rect = container.getBoundingClientRect();
     applySize(rect.width || 500, rect.height || 300);
 
-    // Source routing: image -> shared decoded bitmap, video/webcam -> <video>, procedural -> none.
+    // Route active source: decoded image bitmap, HTMLVideoElement, or procedural synthesis
     const syncSource = () => {
       if (!mount) return;
       const { source, isWebcamActive, decodedImage } = useStudioStore.getState();
@@ -103,29 +98,29 @@ export const DitherCanvas = memo(function DitherCanvas({ videoRef, className }: 
 
     init();
 
-    // Coalesce resize bursts into one resize + one redraw per frame.
     let pendingSize: { width: number; height: number } | null = null;
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[entries.length - 1];
       const { width, height } = entry.contentRect;
       if (width <= 0 || height <= 0) return;
       pendingSize = { width, height };
-      if (resizeRaf) return;
-      resizeRaf = requestAnimationFrame(() => {
-        resizeRaf = 0;
-        if (!pendingSize) return;
-        applySize(pendingSize.width, pendingSize.height);
-        pendingSize = null;
-        mount?.invalidate();
-      });
+      if (!resizeRaf) {
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          if (pendingSize) {
+            applySize(pendingSize.width, pendingSize.height);
+            mount?.invalidate();
+          }
+        });
+      }
     });
     resizeObserver.observe(container);
 
     return () => {
       cancelled = true;
-      resizeObserver.disconnect();
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
-      for (const off of unsubscribe) off();
+      resizeObserver.disconnect();
+      for (const unsub of unsubscribe) unsub();
       if (capture) clearCaptureSource(capture);
       mount?.dispose();
       canvas.remove();
@@ -136,6 +131,6 @@ export const DitherCanvas = memo(function DitherCanvas({ videoRef, className }: 
     <div
       ref={containerRef}
       className={cn("relative h-full w-full overflow-hidden select-none", className)}
-    ></div>
+    />
   );
 });

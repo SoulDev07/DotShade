@@ -7,17 +7,12 @@ import { backgroundFor, type ExportContext, OffscreenRenderer } from "./output";
 const canvasToBlob = (canvas: HTMLCanvasElement, type: SnapshotType, quality: number) =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
 
-/**
- * Renders the current look at exactly `width` x `height` and encodes it. The dither grid is
- * defined relative to the output, so a larger size is the same picture with more detail.
- */
 export async function renderStill(
   ctx: ExportContext,
   width: number,
   height: number,
   type: SnapshotType,
   quality = 0.95,
-  /** Animation time to render at; pass the on-screen time to capture exactly what is shown. */
   time = 0,
 ): Promise<Blob> {
   const { settings } = ctx;
@@ -50,7 +45,7 @@ export async function renderStill(
 
     let target = renderer.canvas;
     if (type === "image/jpeg") {
-      // JPEG has no alpha: flatten any transparent border onto the background colour.
+      // JPEG spec lacks alpha channel support: composite over configured background color
       const flat = document.createElement("canvas");
       flat.width = width;
       flat.height = height;

@@ -20,7 +20,6 @@ export interface CpuDitherOptions {
   inverted: boolean;
 }
 
-/** The slice of a style the diffusion engine reads. */
 export function toCpuOptions(style: StyleSettings): CpuDitherOptions {
   return {
     algorithm: style.cpuAlgorithm,
@@ -296,10 +295,9 @@ function getErrorBuffer(pixelCount: number): Float32Array {
   return errorBufferCache;
 }
 
-function parseColor(hex: string | undefined, fallback: string): Rgb {
+function parseColor(hex: string, fallback: string): Rgb {
   const rgb: Rgb = [0, 0, 0];
-  parseHexInto(hex || fallback, rgb);
-  if (Number.isNaN(rgb[0])) parseHexInto(fallback, rgb);
+  if (!parseHexInto(hex, rgb)) parseHexInto(fallback, rgb);
   return rgb;
 }
 
@@ -317,14 +315,13 @@ export function processCpuDitheringData(
   const outData = output.data;
   const pixelCount = width * height;
 
-  const offsets = FLAT_DIFFUSION[options.algorithm] ?? FLAT_DIFFUSION["floyd-steinberg"];
+  const offsets = FLAT_DIFFUSION[options.algorithm];
 
-  // Same order as the GPU shader: brightness, contrast, saturation, gamma, then invert.
-  const brightnessOffset = options.brightness ? options.brightness * 255 : 0;
-  const contrast = options.contrast ?? 1;
-  const saturation = options.saturation ?? 1;
+  const brightnessOffset = options.brightness * 255;
+  const contrast = options.contrast;
+  const saturation = options.saturation;
   const hasSaturation = saturation !== 1;
-  const gamma = options.gamma ?? 1;
+  const gamma = options.gamma;
   const hasGamma = gamma !== 1 && gamma > 0;
   const invGamma = hasGamma ? 1 / gamma : 1;
   const inverted = options.inverted;
@@ -363,7 +360,7 @@ export function processCpuDitheringData(
   const bgRgb = parseColor(options.colorBack, DEFAULT_COLORS.back);
   const fgRgb = parseColor(options.colorFront, DEFAULT_COLORS.front);
   const hlRgb = parseColor(options.colorHighlight, DEFAULT_COLORS.highlight);
-  const threshold = options.threshold ?? 0.5;
+  const threshold = options.threshold;
   const mode =
     options.colorMode === "paper"
       ? 0
@@ -378,8 +375,7 @@ export function processCpuDitheringData(
   let palIndices: Uint8Array | null = null;
   let palFlat: Float32Array | null = null;
   if (mode === 2) {
-    const palette =
-      options.palette && options.palette.length > 0 ? options.palette : ["#000000", "#ffffff"];
+    const palette = options.palette;
     const paletteKey = palette.join(",");
     if (paletteKey !== lutPaletteKey || !lutPauseIndices) {
       const count = palette.length;
@@ -407,7 +403,7 @@ export function processCpuDitheringData(
     }
   }
 
-  const colorSteps = Math.max(1, options.colorSteps || 4);
+  const colorSteps = Math.max(1, options.colorSteps);
   const origStepSize = 255 / colorSteps;
   const origInvStepSize = 1 / origStepSize;
 
